@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: laravel2-app
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - laravel2
+
+  nginx:
+    image: nginx:alpine
+    container_name: laravel2-nginx
+    ports:
+      - "8001:80"   # Porta do Laravel
+    volumes:
+      - ./:/var/www
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - laravel2
+
+  db:
+    image: mysql:8.0
+    container_name: laravel2-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: laravel2
+      MYSQL_USER: laravel2
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3307:3306"   # Porta do MySQL para host
+    volumes:
+      - dbdata2:/var/lib/mysql
+    networks:
+      - laravel2
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: laravel2-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8082:80"    # Porta diferente do outro projeto
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    networks:
+      - laravel2
+
+volumes:
+  dbdata2:
+
+networks:
+  laravel2:
