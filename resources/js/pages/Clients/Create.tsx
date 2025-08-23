@@ -1,77 +1,86 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-
-interface Client {
-    id: string;
-    name: string;
-    document?: string;
-    phone: string;
-    status: 'active' | 'inactive';
-}
-
-interface Props {
-    clients: Client[];
-}
+import { useForm } from '@inertiajs/react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Clientes', href: '/clients' },
+    { title: 'Novo Cliente', href: '/clients/create' },
 ];
 
-export default function Index({ clients }: Props) {
+export default function Create() {
+    const { data, setData, post, processing, errors } = useForm({
+        name: '',
+        document: '',
+        phone: '',
+        status: 'active',
+    });
+
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        post('/clients');
+    }
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Clientes" />
-            <div className="flex flex-col gap-4">
-                <Link href="/clients/create" className="btn btn-primary">
-                    Novo Cliente
-                </Link>
+            <Head title="Novo Cliente" />
+            <div className="max-w-2xl mx-auto mt-8 ">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Novo Cliente</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <Label htmlFor="name">Nome</Label>
+                                <Input
+                                    id="name"
+                                    type="text"
+                                    placeholder='João'
+                                    value={data.name}
+                                    onChange={e => setData('name', e.target.value)}
+                                />
+                                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                            </div>
 
-                <table className="table-auto w-full border">
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Documento</th>
-                            <th>Telefone</th>
-                            <th>Status</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {clients.map((client) => (
-                            <tr key={client.id}>
-                                <td>{client.name}</td>
-                                <td>{client.document}</td>
-                                <td>{client.phone}</td>
-                                <td>{client.status}</td>
-                                <td className="flex gap-2">
-                                    <Link
-                                        href={`/clients/${client.id}/edit`}
-                                        className="btn btn-sm btn-secondary"
-                                    >
-                                        Editar
-                                    </Link>
-                                    <form
-                                        action={`/clients/${client.id}`}
-                                        method="POST"
-                                    >
-                                        <input
-                                            type="hidden"
-                                            name="_method"
-                                            value="DELETE"
-                                        />
-                                        <button
-                                            type="submit"
-                                            className="btn btn-sm btn-error"
-                                        >
-                                            Excluir
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                            <div>
+                                <Label htmlFor="document">Documento</Label>
+                                <Input
+                                    id="document"
+                                    type="text"
+                                    placeholder='000.000.000.00000'
+                                    value={data.document}
+                                    onChange={e => setData('document', e.target.value)}
+                                />
+                                {errors.document && <p className="text-red-500 text-sm mt-1">{errors.document}</p>}
+                            </div>
+
+                            <div>
+                                <Label htmlFor="phone">Telefone</Label>
+                                <Input
+                                    id="phone"
+                                    type="text"
+                                    placeholder='(00) 00000 - 0000'
+                                    value={data.phone}
+                                    onChange={e => setData('phone', e.target.value)}
+                                />
+                                {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+                            </div>
+
+                            <div className="flex justify-end gap-2 mt-6">
+                                <Button type="submit" disabled={processing}>Salvar</Button>
+                                <Link href="/clients">
+                                    <Button variant="secondary">Cancelar</Button>
+                                </Link>
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
             </div>
         </AppLayout>
     );
