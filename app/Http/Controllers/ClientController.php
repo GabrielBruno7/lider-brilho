@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Client;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class ClientController extends Controller
+{
+    public function index()
+    {
+        $clients = Client::with('vehicles')->get();
+
+        return Inertia::render('Clients/Index', [
+            'clients' => $clients
+        ]);
+    }
+
+    public function create()
+    {
+        return Inertia::render('Clients/Create');
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:55',
+            'document' => 'nullable|string|max:14',
+            'phone' => 'required|string|max:11',
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        Client::create($data);
+
+        return redirect()->route('clients.index');
+    }
+
+    public function edit(Client $client)
+    {
+        return Inertia::render('Clients/Edit', [
+            'client' => $client
+        ]);
+    }
+
+    public function update(Request $request, Client $client)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:55',
+            'document' => 'nullable|string|max:14',
+            'phone' => 'required|string|max:11',
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        $client->update($data);
+
+        return redirect()->route('clients.index');
+    }
+
+    public function destroy(Client $client)
+    {
+        $client->delete();
+        return redirect()->route('clients.index');
+    }
+}
