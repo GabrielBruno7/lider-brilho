@@ -41,7 +41,7 @@ export default function Create() {
                                 <Input
                                     id="name"
                                     type="text"
-                                    placeholder='João'
+                                    placeholder="João da Silva"
                                     value={data.name}
                                     onChange={e => setData('name', e.target.value)}
                                 />
@@ -53,7 +53,7 @@ export default function Create() {
                                 <Input
                                     id="document"
                                     type="text"
-                                    placeholder='000.000.000.00000'
+                                    placeholder="000.000.000-00"
                                     value={data.document}
                                     onChange={e => setData('document', e.target.value)}
                                 />
@@ -65,7 +65,7 @@ export default function Create() {
                                 <Input
                                     id="phone"
                                     type="text"
-                                    placeholder='(00) 00000 - 0000'
+                                    placeholder="(31) 99999-9999"
                                     value={data.phone}
                                     onChange={e => setData('phone', e.target.value)}
                                 />

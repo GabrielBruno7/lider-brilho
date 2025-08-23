@@ -59,7 +59,13 @@ class ClientController extends Controller
 
     public function destroy(Client $client)
     {
-        $client->delete();
+        match ($client->status) {
+            Client::STATUS_INACTIVE => $client->status = Client::STATUS_ACTIVE,
+            Client::STATUS_ACTIVE => $client->status = Client::STATUS_INACTIVE
+        };
+
+        $client->save();
+
         return redirect()->route('clients.index');
     }
 }

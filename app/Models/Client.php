@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Exception;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Client extends Model
 {
+    public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_ACTIVE = 'active';
+
     use HasFactory;
 
     protected $table = 'clients';
@@ -43,5 +47,45 @@ class Client extends Model
         }
 
         return $this->phone;
+    }
+
+    public function checkCpf(string $cpf)
+    {
+        if (!$this->validateDocument($cpf)) {
+            throw new Exception('CPF Inválido');
+        }
+    }
+
+    private function validateDocument(string $document): bool
+    {
+        if (strlen($document) > 11) {
+            return true;
+        }
+
+        $document = preg_replace('/[^0-9]/', '', $document);
+
+        if (strlen($document) !== 11) {
+            return false;
+        }
+
+        if (preg_match('/^(\d)\1{10}$/', $document)) {
+            return false;
+        }
+
+        for ($t = 9; $t < 11; $t++) {
+            $sum = 0;
+            for ($i = 0; $i < $t; $i++) {
+                $sum += (int) $document[$i] * (($t + 1) - $i);
+            }
+            $digit = (10 * $sum) % 11;
+            if ($digit === 10) {
+                $digit = 0;
+            }
+            if ((int) $document[$t] !== $digit) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

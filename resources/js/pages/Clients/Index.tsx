@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { useForm } from '@inertiajs/react';
 import {
     Table,
     TableBody,
@@ -30,6 +31,26 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Index({ clients }: Props) {
+    const { delete: destroy, processing } = useForm({});
+
+    function handleDelete(id: string, status: 'active' | 'inactive') {
+        const message = status === 'active'
+            ? "Tem certeza que deseja desativar este cliente?"
+            : "Tem certeza que deseja reativar este cliente?";
+
+        if (!confirm(message)) return;
+
+        destroy(route('clients.destroy', id), {
+            onSuccess: () => {
+                console.log(
+                    status === 'active'
+                        ? 'Cliente marcado como inativo com sucesso'
+                        : 'Cliente reativado com sucesso'
+                );
+            }
+        });
+    }
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Clientes" />
@@ -68,12 +89,15 @@ export default function Index({ clients }: Props) {
                                     <Link href={`/clients/${client.id}/edit`}>
                                         <Button variant="secondary" size="sm">Editar</Button>
                                     </Link>
-                                    <form action={`/clients/${client.id}`} method="POST">
-                                        <input type="hidden" name="_method" value="DELETE" />
-                                        <Button type="submit" variant="destructive" size="sm">
-                                            Excluir
-                                        </Button>
-                                    </form>
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="sm"
+                                        disabled={processing}
+                                        onClick={() => handleDelete(client.id, client.status)}
+                                    >
+                                        {client.status === "active" ? "Excluir" : "Ativar"}
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         ))}
