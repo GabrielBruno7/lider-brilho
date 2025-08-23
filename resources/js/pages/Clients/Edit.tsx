@@ -1,6 +1,11 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { useForm } from '@inertiajs/react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 interface Client {
     id: string;
@@ -14,69 +19,68 @@ interface Props {
     client: Client;
 }
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Clientes', href: '/clients' },
-    { title: 'Editar Cliente', href: '#' },
-];
-
 export default function Edit({ client }: Props) {
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: 'Clientes', href: '/clients' },
+        { title: 'Editar Cliente', href: `/clients/${client.id}/edit` },
+    ];
+
+    const { data, setData, put, processing, errors } = useForm({
+        name: client.name,
+        document: client.document || '',
+        phone: client.phone,
+        status: client.status,
+    });
+
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        put(`/clients/${client.id}`);
+    }
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Editar Cliente" />
+            <div className="max-w-2xl mx-auto mt-8 ">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Editar Cliente</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <Label htmlFor="name">Nome</Label>
+                                <Input
+                                    id="name"
+                                    type="text"
+                                    placeholder="João da Silva"
+                                    value={data.name}
+                                    onChange={e => setData('name', e.target.value)}
+                                />
+                                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                            </div>
 
-            <form
-                action={`/clients/${client.id}`}
-                method="POST"
-                className="flex flex-col gap-4 max-w-lg"
-            >
-                <input type="hidden" name="_method" value="PUT" />
+                            <div>
+                                <Label htmlFor="phone">Telefone</Label>
+                                <Input
+                                    id="phone"
+                                    type="text"
+                                    placeholder="(31) 99999-9999"
+                                    value={data.phone}
+                                    onChange={e => setData('phone', e.target.value)}
+                                />
+                                {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+                            </div>
 
-                <div>
-                    <label>Nome</label>
-                    <input
-                        type="text"
-                        name="name"
-                        defaultValue={client.name}
-                        className="input input-bordered w-full"
-                    />
-                </div>
-
-                <div>
-                    <label>Documento</label>
-                    <input
-                        type="text"
-                        name="document"
-                        defaultValue={client.document || ''}
-                        className="input input-bordered w-full"
-                    />
-                </div>
-
-                <div>
-                    <label>Telefone</label>
-                    <input
-                        type="text"
-                        name="phone"
-                        defaultValue={client.phone}
-                        className="input input-bordered w-full"
-                    />
-                </div>
-
-                <div>
-                    <label>Status</label>
-                    <select
-                        name="status"
-                        defaultValue={client.status}
-                        className="select select-bordered w-full"
-                    >
-                        <option value="active">Ativo</option>
-                        <option value="inactive">Inativo</option>
-                    </select>
-                </div>
-
-                <button type="submit" className="btn btn-primary">
-                    Salvar
-                </button>
-            </form>
+                            <div className="flex justify-end gap-2 mt-6">
+                                <Button type="submit" disabled={processing}>Salvar</Button>
+                                <Link href="/clients">
+                                    <Button variant="secondary">Cancelar</Button>
+                                </Link>
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
+            </div>
         </AppLayout>
     );
 }
