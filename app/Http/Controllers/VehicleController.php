@@ -21,6 +21,7 @@ class VehicleController extends Controller
     public function create()
     {
         $clients = Client::all();
+
         return Inertia::render('Vehicles/Create', [
             'clients' => $clients
         ]);
