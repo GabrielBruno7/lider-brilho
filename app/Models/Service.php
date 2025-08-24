@@ -23,4 +23,12 @@ class Service extends Model
             $service->id = (string) Str::uuid();
         });
     }
+
+    public function orders()
+    {
+        return $this->belongsToMany(Order::class, 'order_service')
+            ->withPivot('price')
+            ->withTimestamps()
+        ;
+    }
 }
