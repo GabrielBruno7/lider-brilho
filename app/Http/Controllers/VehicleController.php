@@ -68,4 +68,11 @@ class VehicleController extends Controller
         $vehicle->delete();
         return redirect()->route('vehicles.index');
     }
+
+    public function show(Vehicle $vehicle)
+    {
+        return Inertia::render('Vehicles/Show', [
+            'vehicle' => $vehicle
+        ]);
+    }
 }

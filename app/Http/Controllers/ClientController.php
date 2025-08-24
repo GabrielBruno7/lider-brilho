@@ -68,4 +68,13 @@ class ClientController extends Controller
 
         return redirect()->route('clients.index');
     }
+
+    public function show(Client $client)
+    {
+        $client->load('vehicles');
+
+        return Inertia::render('Clients/Show', [
+            'client' => $client
+        ]);
+    }
 }
