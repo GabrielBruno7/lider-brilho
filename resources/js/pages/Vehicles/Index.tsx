@@ -1,6 +1,16 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Plus } from 'lucide-react';
 
 interface Client {
     id: string;
@@ -12,6 +22,7 @@ interface Vehicle {
     model: string;
     plate: string;
     color: string;
+    plate_formatted?: string;
     client: Client;
 }
 
@@ -24,59 +35,64 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Index({ vehicles }: Props) {
+    const { delete: destroy, processing } = useForm({});
+
+    function handleDelete(id: string) {
+        if (!confirm("Tem certeza que deseja excluir este veículo?")) return;
+
+        destroy(route('vehicles.destroy', id), {
+            onSuccess: () => {
+                console.log('Veículo excluído com sucesso');
+            }
+        });
+    }
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Veículos" />
-            <div className="flex flex-col gap-4">
-                <Link href="/vehicles/create" className="btn btn-primary">
-                    Novo Veículo
+            <div className="flex flex-col gap-4 ml-10 mr-10 mt-8">
+                <Link href={route('vehicles.create')}>
+                    <Button>
+                        <Plus className="w-5 h-5" />
+                        Novo Veículo
+                    </Button>
                 </Link>
 
-                <table className="table-auto w-full border">
-                    <thead>
-                        <tr>
-                            <th>Modelo</th>
-                            <th>Placa</th>
-                            <th>Cor</th>
-                            <th>Cliente</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Modelo</TableHead>
+                            <TableHead>Placa</TableHead>
+                            <TableHead>Cor</TableHead>
+                            <TableHead>Cliente</TableHead>
+                            <TableHead className="text-right">Ações</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
                         {vehicles.map((vehicle) => (
-                            <tr key={vehicle.id}>
-                                <td>{vehicle.model}</td>
-                                <td>{vehicle.plate}</td>
-                                <td>{vehicle.color}</td>
-                                <td>{vehicle.client.name}</td>
-                                <td className="flex gap-2">
-                                    <Link
-                                        href={`/vehicles/${vehicle.id}/edit`}
-                                        className="btn btn-sm btn-secondary"
-                                    >
-                                        Editar
+                            <TableRow key={vehicle.id}>
+                                <TableCell>{vehicle.model}</TableCell>
+                                <TableCell>{vehicle.plate_formatted}</TableCell>
+                                <TableCell>{vehicle.color}</TableCell>
+                                <TableCell>{vehicle.client.name}</TableCell>
+                                <TableCell className="text-right flex gap-2 justify-end">
+                                    <Link href={`/vehicles/${vehicle.id}/edit`}>
+                                        <Button variant="secondary" size="sm">Editar</Button>
                                     </Link>
-                                    <form
-                                        action={`/vehicles/${vehicle.id}`}
-                                        method="POST"
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="sm"
+                                        disabled={processing}
+                                        onClick={() => handleDelete(vehicle.id)}
                                     >
-                                        <input
-                                            type="hidden"
-                                            name="_method"
-                                            value="DELETE"
-                                        />
-                                        <button
-                                            type="submit"
-                                            className="btn btn-sm btn-error"
-                                        >
-                                            Excluir
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
+                                        Excluir
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
                         ))}
-                    </tbody>
-                </table>
+                    </TableBody>
+                </Table>
             </div>
         </AppLayout>
     );

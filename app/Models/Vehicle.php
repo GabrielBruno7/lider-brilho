@@ -14,6 +14,7 @@ class Vehicle extends Model
     protected $table = 'vehicles';
     public $incrementing = false;
     protected $keyType = 'string';
+    protected $appends = ['plate_formatted'];
     protected $fillable = ['client_id', 'model', 'plate', 'color'];
 
     protected static function booted()
@@ -21,6 +22,17 @@ class Vehicle extends Model
         static::creating(function ($vehicle) {
             $vehicle->id = (string) Str::uuid();
         });
+    }
+    
+    public function getPlateFormattedAttribute()
+    {
+        $cleaned = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $this->plate));
+
+        if (strlen($cleaned) === 7) {
+            return substr($cleaned, 0, 3) . '-' . substr($cleaned, 3);
+        }
+
+        return $this->plate;
     }
 
     public function client(): BelongsTo
