@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->foreign('client_id')->references('id')->on('clients')->onDelete('cascade');
             $table->string('vehicle_id', 55);
             $table->foreign('vehicle_id')->references('id')->on('vehicles')->onDelete('cascade');
-            $table->enum('status', ['aberta', 'em_andamento', 'concluida', 'cancelada'])->default('aberta');
+            $table->enum('status', ['pending', 'in_progress', 'completed', 'canceled'])->default('pending');
             $table->decimal('total', 10, 2)->default(0);
             $table->timestamps();
         });

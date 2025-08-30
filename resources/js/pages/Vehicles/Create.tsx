@@ -63,6 +63,7 @@ export default function Create({ clients }: Props) {
                                     id="plate"
                                     type="text"
                                     placeholder="ABC-1234"
+                                    maxLength={7}
                                     value={data.plate}
                                     onChange={e => setData('plate', e.target.value)}
                                 />

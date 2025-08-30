@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, CarFrontIcon, Folder, LayoutGrid, User2Icon, WrenchIcon } from 'lucide-react';
+import { BookOpen, CarFrontIcon, CalendarArrowUp, Folder, LayoutGrid, User2Icon, WrenchIcon } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -12,6 +12,11 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: '/dashboard',
         icon: LayoutGrid,
+    },
+    {
+        title: 'Ordens de serviço',
+        href: '/orders',
+        icon: CalendarArrowUp,
     },
     {
         title: 'Clientes',

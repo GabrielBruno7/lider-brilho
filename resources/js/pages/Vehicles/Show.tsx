@@ -15,8 +15,21 @@ interface Vehicle {
   updated_at?: string
 }
 
+interface Order {
+  id: string
+  status: string
+  status_formatted: {
+    text: string
+    color: string
+  }
+  short_id: string
+  total: number
+  created_at: string
+}
+
 interface Props {
   vehicle: Vehicle
+  orders: Order[]
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -24,7 +37,7 @@ const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Detalhes do Veículo', href: '#' },
 ]
 
-export default function Show({ vehicle }: Props) {
+export default function Show({ vehicle, orders }: Props) {
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title={`Veículo - ${vehicle.model}`} />
@@ -74,7 +87,22 @@ export default function Show({ vehicle }: Props) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-500">Nenhum serviço registrado ainda.</p>
+            {orders.length === 0 ? (
+              <p className="text-gray-500">Nenhum serviço registrado ainda.</p>
+            ) : (
+              <ul className="divide-y divide-gray-200">
+                {orders.map(order => (
+                  <li key={order.id} className="py-3 flex justify-between">
+                    <span className={`text-sm font-medium ${order.status_formatted.color}`}>
+                      #{order.short_id} — {order.status_formatted.text}
+                    </span>
+                    <span className="font-medium">
+                      {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(order.total)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>

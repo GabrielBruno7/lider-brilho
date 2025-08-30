@@ -53,7 +53,7 @@ export default function Create() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Novo Serviço" />
-            <div className="max-w-2xl mx-auto mt-8">
+            <div className="w-200 mx-auto mt-8">
                 <Card>
                     <CardHeader>
                         <CardTitle>Novo Serviço</CardTitle>

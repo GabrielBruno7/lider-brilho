@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Vehicle;
 use App\Models\Client;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -11,7 +12,10 @@ class VehicleController extends Controller
 {
     public function index()
     {
-        $vehicles = Vehicle::with('client')->get();
+        $vehicles = Vehicle::with('client')
+            ->orderBy('created_at', 'desc')
+            ->get()
+        ;
 
         return Inertia::render('Vehicles/Index', [
             'vehicles' => $vehicles
@@ -72,8 +76,11 @@ class VehicleController extends Controller
 
     public function show(Vehicle $vehicle)
     {
+        $orders = $vehicle->orders()->get();
+
         return Inertia::render('Vehicles/Show', [
-            'vehicle' => $vehicle
+            'vehicle' => $vehicle,
+            'orders' => $orders,
         ]);
     }
 }

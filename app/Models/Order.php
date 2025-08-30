@@ -13,6 +13,8 @@ class Order extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
+    protected $appends = ['status_formatted', 'short_id'];
+
     protected $fillable = [
         'client_id',
         'vehicle_id',
@@ -43,5 +45,20 @@ class Order extends Model
             ->withPivot('price')
             ->withTimestamps()
         ;
+    }
+
+    public function getShortIdAttribute()
+    {
+        return explode('-', $this->id)[0];
+    }
+
+    public function getStatusFormattedAttribute()
+    {
+        return match ($this->status) {
+            'pending' => ['text' => 'Aberto', 'color' => 'text-blue-300'],
+            'in_progress' => ['text' => 'Em andamento', 'color' => 'text-yellow-300'],
+            'completed' => ['text' => 'Concluído', 'color' => 'text-green-300'],
+            'canceled' => ['text' => 'Cancelado', 'color' => 'text-red-300'],
+        };
     }
 }

@@ -25,7 +25,7 @@ class OrderSeeder extends Seeder
             'id' => (string) Str::uuid(),
             'client_id' => $client->id,
             'vehicle_id' => $vehicle->id,
-            'status' => 'aberta',
+            'status' => 'pending',
             'total' => 0,
         ]);
 

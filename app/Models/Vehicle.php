@@ -39,4 +39,9 @@ class Vehicle extends Model
     {
         return $this->belongsTo(Client::class, 'client_id', 'id');
     }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }
