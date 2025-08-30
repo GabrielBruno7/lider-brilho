@@ -12,12 +12,25 @@ use Inertia\Inertia;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $orders = Order::with(['client', 'vehicle'])->get();
+        $orders = Order::with(['client', 'vehicle'])
+            ->when($request->client_name, function($query, $clientName) {
+                $query->whereHas('client', fn($q) => $q->where('name', 'like', "%{$clientName}%"));
+            })
+            ->when($request->vehicle_plate, function($query, $plate) {
+                $query->whereHas('vehicle', fn($q) => $q->where('plate', 'like', "%{$plate}%"));
+            })
+            ->when($request->status, function($query, $status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10) // ⬅️ aqui entra a paginação
+            ->withQueryString(); // ⬅️ mantém os filtros nos links de paginação
 
         return Inertia::render('Orders/Index', [
-            'orders' => $orders
+            'orders' => $orders,
+            'filters' => $request->only(['client_name', 'vehicle_plate', 'status']),
         ]);
     }
 
