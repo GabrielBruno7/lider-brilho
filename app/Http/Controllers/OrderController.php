@@ -25,8 +25,9 @@ class OrderController extends Controller
                 $query->where('status', $status);
             })
             ->orderBy('created_at', 'desc')
-            ->paginate(10) // ⬅️ aqui entra a paginação
-            ->withQueryString(); // ⬅️ mantém os filtros nos links de paginação
+            ->paginate(10)
+            ->withQueryString()
+        ;
 
         return Inertia::render('Orders/Index', [
             'orders' => $orders,
@@ -106,15 +107,8 @@ class OrderController extends Controller
     {
         $data = $request->validate([
             'status' => 'required|in:pending,in_progress,completed,canceled',
+            'paid' => 'required|in:0,1',
         ]);
-
-        if (in_array($order->status, ['completed', 'canceled'])) {
-            return redirect()
-                ->back()
-                ->withErrors(['status' => 'Não é possivel atualizar a ordem de serviço que está cancelada ou concluída'])
-                ->withInput()
-            ;
-        }
 
         $order->update($data);
 

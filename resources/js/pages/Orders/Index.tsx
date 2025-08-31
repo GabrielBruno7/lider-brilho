@@ -20,7 +20,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 interface Client { id: string; name: string; }
 interface Vehicle { id: string; plate: string; model: string; }
 interface StatusFormatted { text: string; color: string; }
-interface Order { id: string; client: Client; vehicle: Vehicle; status: string; status_formatted: StatusFormatted; total: number; }
+interface IsPaidFormatted { text: string; color: string; }
+interface Order { id: string; client: Client; vehicle: Vehicle; status: string; is_paid_formatted: IsPaidFormatted; status_formatted: StatusFormatted; total: number; }
 
 interface PaginatedOrders {
   data: Order[];
@@ -51,7 +52,7 @@ export default function Index({ orders, filters: initialFilters }: Props) {
   const [filters, setFilters] = useState({
     client_name: initialFilters.client_name || '',
     vehicle_plate: initialFilters.vehicle_plate || '',
-    status: initialFilters.status || 'all' // padrão "Todos"
+    status: initialFilters.status || 'all'
   });
 
   const { delete: destroy, processing } = useForm({});
@@ -63,7 +64,7 @@ export default function Index({ orders, filters: initialFilters }: Props) {
 
   const applyFilters = debounce((newFilters: typeof filters) => {
     const query = { ...newFilters };
-    // converte "all" para vazio
+
     if (query.status === 'all') query.status = '';
     router.get('/orders', query, { preserveState: true, replace: true });
   }, 500);
@@ -82,8 +83,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Ordens de Serviço" />
       <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
-
-        {/* Botão nova ordem */}
         <div className="flex justify-end">
           <Link href={route('orders.create')}>
             <Button>
@@ -92,7 +91,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
           </Link>
         </div>
 
-        {/* Tabela */}
         <Table>
           <TableHeader>
             <TableRow>
@@ -102,8 +100,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
               <TableHead>Valor Total</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
-
-            {/* Linha de filtros */}
             <TableRow>
               <TableCell>
                 <Input
@@ -111,7 +107,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
                   placeholder="Filtrar Cliente"
                   value={filters.client_name}
                   onChange={handleFilterChange}
-                  size="sm"
                 />
               </TableCell>
               <TableCell>
@@ -120,7 +115,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
                   placeholder="Filtrar Placa"
                   value={filters.vehicle_plate}
                   onChange={handleFilterChange}
-                  size="sm"
                 />
               </TableCell>
               <TableCell>
@@ -130,7 +124,7 @@ export default function Index({ orders, filters: initialFilters }: Props) {
                     handleFilterChange({ name: 'status', value })
                   }
                 >
-                  <SelectTrigger className="w-full" size="sm">
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Todos" />
                   </SelectTrigger>
                   <SelectContent>
@@ -142,8 +136,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
                   </SelectContent>
                 </Select>
               </TableCell>
-              <TableCell />
-              <TableCell />
             </TableRow>
           </TableHeader>
 
@@ -158,15 +150,16 @@ export default function Index({ orders, filters: initialFilters }: Props) {
                   </span>
                 </TableCell>
                 <TableCell>
-                  {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(order.total)}
+                    {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(order.total)} &nbsp;&nbsp;
+                    <span className={order.is_paid_formatted.color}>
+                      {order.is_paid_formatted.text}
+                    </span>
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-2 justify-end">
-                    {order.status !== 'completed' && order.status !== 'canceled' && (
                       <Link href={`/orders/${order.id}/edit`}>
                         <ActionButton icon={Pencil} variant="secondary">Editar</ActionButton>
                       </Link>
-                    )}
                   </div>
                 </TableCell>
               </TableRow>
@@ -174,7 +167,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
           </TableBody>
         </Table>
 
-        {/* Paginação */}
         <div className="flex justify-end mt-4 gap-2">
           {orders.links.map((link, idx) => (
             <Button

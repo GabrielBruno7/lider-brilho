@@ -24,6 +24,7 @@ interface Order {
   id: string;
   status: string;
   total: number;
+  paid: boolean;
 }
 
 interface Props {
@@ -39,6 +40,11 @@ const STATUS_OPTIONS = [
   { value: 'canceled', label: 'Cancelado' },
 ];
 
+const PAID_OPTIONS = [
+  { value: '1', label: 'Pago' },
+  { value: '0', label: 'Não pago' },
+];
+
 export default function Edit({ order, client, vehicle }: Props) {
   const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Ordens de Serviço', href: '/orders' },
@@ -48,6 +54,7 @@ export default function Edit({ order, client, vehicle }: Props) {
   const { data, setData, put, processing, errors } = useForm({
     status: order.status,
     total: order.total,
+    paid: order.paid ? "1" : "0", // <- força string
   });
 
   const [formattedTotal, setFormattedTotal] = useState(
@@ -59,6 +66,7 @@ export default function Edit({ order, client, vehicle }: Props) {
     put(`/orders/${order.id}`, {
       status: data.status,
       total: data.total,
+      paid: data.paid
     });
   }
 
@@ -73,19 +81,16 @@ export default function Edit({ order, client, vehicle }: Props) {
           <CardContent>
             <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-              {/* Cliente */}
               <div>
                 <Label>Cliente</Label>
                 <Input value={client.name} readOnly />
               </div>
 
-              {/* Veículo */}
               <div>
                 <Label>Veículo</Label>
                 <Input value={`${vehicle.plate} - ${vehicle.model}`} readOnly />
               </div>
 
-              {/* Status */}
               <div>
                 <Label>Status</Label>
                 <Select value={data.status} onValueChange={value => setData('status', value)}>
@@ -103,13 +108,28 @@ export default function Edit({ order, client, vehicle }: Props) {
                 {errors.status && <p className="text-red-500 text-sm mt-1">{errors.status}</p>}
               </div>
 
-              {/* Total */}
               <div>
                 <Label>Valor Total</Label>
                 <Input value={formattedTotal} readOnly />
               </div>
 
-              {/* Botões */}
+              <div>
+                <Label>Pago</Label>
+                <Select
+                  value={data.paid}
+                  onValueChange={value => setData("paid", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pago ou não" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">Pago</SelectItem>
+                    <SelectItem value="0">Não pago</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.paid && <p className="text-red-500 text-sm mt-1">{errors.paid}</p>}
+              </div>
+  
               <div className="flex justify-end gap-2 mt-6 col-span-full">
                 <Button type="submit" disabled={processing}>Salvar</Button>
                 <Link href="/orders">
