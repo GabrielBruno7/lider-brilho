@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Plus, Pencil } from 'lucide-react';
+import { Plus, Pencil, Eye } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -97,7 +97,6 @@ export default function Index({ orders, filters: initialFilters }: Props) {
               <TableHead>Cliente</TableHead>
               <TableHead>Veículo</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Valor Total</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
             <TableRow>
@@ -149,17 +148,15 @@ export default function Index({ orders, filters: initialFilters }: Props) {
                     {order.status_formatted.text}
                   </span>
                 </TableCell>
-                <TableCell>
-                    {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(order.total)} &nbsp;&nbsp;
-                    <span className={order.is_paid_formatted.color}>
-                      {order.is_paid_formatted.text}
-                    </span>
-                </TableCell>
+                
                 <TableCell>
                   <div className="flex gap-2 justify-end">
-                      <Link href={`/orders/${order.id}/edit`}>
-                        <ActionButton icon={Pencil} variant="secondary">Editar</ActionButton>
-                      </Link>
+                    <Link href={`/orders/${order.id}`}>
+                      <ActionButton icon={Eye} variant="outline">Ver</ActionButton>
+                    </Link>
+                    <Link href={`/orders/${order.id}/edit`}>
+                      <ActionButton icon={Pencil} variant="outline">Editar</ActionButton>
+                    </Link>
                   </div>
                 </TableCell>
               </TableRow>

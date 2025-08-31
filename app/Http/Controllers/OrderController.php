@@ -131,9 +131,11 @@ class OrderController extends Controller
     {
         $order = Order::find($id);
         $vehicle = Vehicle::find($order->vehicle_id);
+        $client = Client::find($order->client_id);
 
-        return Inertia::render('Services/Show', [
-            'service' => $order,
+        return Inertia::render('Orders/Show', [
+            'order' => $order,
+            'client' => $client,
             'vehicle' => $vehicle,
         ]);
     }
