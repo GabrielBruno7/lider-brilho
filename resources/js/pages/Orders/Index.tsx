@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import debounce from 'lodash.debounce';
 import {
   Table,
@@ -16,55 +16,43 @@ import { Button } from "@/components/ui/button";
 import { Plus, Pencil, Eye } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import toast, { Toaster } from 'react-hot-toast'; // <- import do toast
 
 interface Client { id: string; name: string; }
 interface Vehicle { id: string; plate: string; model: string; }
 interface StatusFormatted { text: string; color: string; }
 interface IsPaidFormatted { text: string; color: string; }
 interface Order { id: string; client: Client; vehicle: Vehicle; status: string; is_paid_formatted: IsPaidFormatted; status_formatted: StatusFormatted; total: number; }
-
 interface PaginatedOrders {
   data: Order[];
   links: { url: string | null; label: string; active: boolean }[];
   current_page: number;
   last_page: number;
 }
-
 interface Props {
   orders: PaginatedOrders;
   filters: { client_name?: string; vehicle_plate?: string; status?: string; };
+  flash?: { success?: string; error?: string }; // <- recebe a flash message do Laravel
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Ordens de Serviço', href: '/orders' },
 ];
 
-function ActionButton({ icon: Icon, children, ...props }: React.ComponentProps<typeof Button> & { icon: any }) {
-  return (
-    <Button {...props} size="sm" className={`min-w-[110px] justify-center gap-2 ${props.className ?? ""}`}>
-      <Icon className="w-4 h-4" />
-      {children}
-    </Button>
-  );
-}
-
-export default function Index({ orders, filters: initialFilters }: Props) {
+export default function Index({ orders, filters: initialFilters, flash }: Props) {
   const [filters, setFilters] = useState({
     client_name: initialFilters.client_name || '',
     vehicle_plate: initialFilters.vehicle_plate || '',
     status: initialFilters.status || 'all'
   });
 
-  const { delete: destroy, processing } = useForm({});
-
-  function handleDelete(id: string) {
-    if (!confirm("Tem certeza que deseja excluir esta ordem?")) return;
-    destroy(route('orders.destroy', id), { onSuccess: () => console.log('Ordem excluída com sucesso') });
-  }
+  useEffect(() => {
+    if (flash?.success) toast.success(flash.success);
+    if (flash?.error) toast.error(flash.error);
+  }, [flash]);
 
   const applyFilters = debounce((newFilters: typeof filters) => {
     const query = { ...newFilters };
-
     if (query.status === 'all') query.status = '';
     router.get('/orders', query, { preserveState: true, replace: true });
   }, 500);
@@ -82,6 +70,7 @@ export default function Index({ orders, filters: initialFilters }: Props) {
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Ordens de Serviço" />
+      <Toaster position="top-right" /> {/* <- Toast container */}
       <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
         <div className="flex justify-end">
           <Link href={route('orders.create')}>
@@ -152,10 +141,10 @@ export default function Index({ orders, filters: initialFilters }: Props) {
                 <TableCell>
                   <div className="flex gap-2 justify-end">
                     <Link href={`/orders/${order.id}`}>
-                      <ActionButton icon={Eye} variant="outline">Ver</ActionButton>
+                      <Button variant="outline"><Eye className="w-4 h-4 mr-1" /> Visualizar</Button>
                     </Link>
                     <Link href={`/orders/${order.id}/edit`}>
-                      <ActionButton icon={Pencil} variant="outline">Editar</ActionButton>
+                      <Button variant="outline"><Pencil className="w-4 h-4 mr-1" /> Editar</Button>
                     </Link>
                   </div>
                 </TableCell>

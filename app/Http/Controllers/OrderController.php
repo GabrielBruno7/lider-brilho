@@ -84,12 +84,13 @@ class OrderController extends Controller
             ]);
 
             return redirect()->route('orders.index')
-                ->with('success', 'Ordem criada com sucesso!');
+                ->with('success', 'Ordem criada com sucesso!')
+            ;
         } catch (\Throwable $e) {
             return redirect()
-                ->back()
-                ->withErrors(['general' => 'Erro ao criar ordem, tente novamente.'])
-                ->withInput();
+                ->route('orders.index')
+                ->with('error', "Houve um problema ao criar a ordem de serviço.")
+            ;
         }
     }
 
@@ -107,14 +108,24 @@ class OrderController extends Controller
 
     public function update(Request $request, Order $order)
     {
-        $data = $request->validate([
-            'status' => 'required|in:pending,in_progress,completed,canceled',
-            'paid' => 'required|in:0,1',
-        ]);
+        try {
+            $data = $request->validate([
+                'status' => 'required|in:pending,in_progress,completed,canceled',
+                'paid' => 'required|in:0,1',
+            ]);
 
-        $order->update($data);
+            $order->update($data);
 
-        return redirect()->route('orders.index');
+            return redirect()
+                ->route('orders.index')
+                ->with('success', 'Ordem atualizada com sucesso!')
+            ;
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('orders.index')
+                ->with('error', "Houve um problema ao atualizar a ordem de serviço")
+            ;
+        }
     }
 
     public function destroy(Client $client)
