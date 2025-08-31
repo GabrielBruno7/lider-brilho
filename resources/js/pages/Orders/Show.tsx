@@ -22,6 +22,7 @@ interface Order {
   status: string
   total: number
   paid: boolean
+  payment_method: string;
 }
 
 interface Props {
@@ -35,6 +36,12 @@ const STATUS_OPTIONS: Record<string, string> = {
   in_progress: 'Em andamento',
   completed: 'Concluído',
   canceled: 'Cancelado',
+}
+
+const PAYMENT_METHOD_OPTIONS: Record<string, string> = {
+  pix: 'Pix',
+  money: 'Dinheiro',
+  card: 'Cartão',
 }
 
 export default function Show({ order, client, vehicle }: Props) {
@@ -79,6 +86,11 @@ export default function Show({ order, client, vehicle }: Props) {
             <div>
               <Label>Pago</Label>
               <Input value={order.paid ? "Pago" : "Não pago"} readOnly />
+            </div>
+
+            <div>
+              <Label>Forma de pagamento</Label>
+              <Input value={PAYMENT_METHOD_OPTIONS[order.payment_method]} readOnly />
             </div>
 
             <div className="flex justify-end gap-2 mt-6 col-span-full">

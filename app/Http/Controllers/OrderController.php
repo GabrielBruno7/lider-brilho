@@ -55,6 +55,7 @@ class OrderController extends Controller
                 'services.*.service.id' => 'required|string|exists:services,id',
                 'services.*.quantity'   => 'required|integer|min:1',
                 'total' => 'required|numeric|min:0',
+                'payment_method' => 'required',
             ]);
 
             $vehicle = Vehicle::findOrFail($data['vehicle_id']);
@@ -78,6 +79,7 @@ class OrderController extends Controller
                 'vehicle_id' => $data['vehicle_id'],
                 'status' => 'pending',
                 'total' => $data['total'],
+                'payment_method' => $data['payment_method'],
                 'client_id' => $clientId,
             ]);
 

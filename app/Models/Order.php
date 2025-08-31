@@ -13,13 +13,19 @@ class Order extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-    protected $appends = ['status_formatted', 'short_id', 'is_paid_formatted'];
+    protected $appends = [
+        'status_formatted',
+        'short_id',
+        'is_paid_formatted',
+        'payment_method_formatted'
+    ];
 
     protected $fillable = [
         'client_id',
         'vehicle_id',
         'status',
         'paid',
+        'payment_method',
         'total',
     ];
 
@@ -60,6 +66,15 @@ class Order extends Model
             'in_progress' => ['text' => 'Em andamento', 'color' => 'text-yellow-300'],
             'completed' => ['text' => 'Concluído', 'color' => 'text-green-300'],
             'canceled' => ['text' => 'Cancelado', 'color' => 'text-red-300'],
+        };
+    }
+
+    public function getPaymentMethodFormattedAttribute()
+    {
+        return match ($this->payment_method) {
+            'pix' => 'Pix',
+            'money' => 'Dinheiro',
+            'card' => 'Cartão',
         };
     }
 

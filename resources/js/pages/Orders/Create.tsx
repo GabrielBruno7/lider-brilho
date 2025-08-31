@@ -31,16 +31,23 @@ interface Props {
   services: Service[];
 }
 
+const PAYMENT_METHODS_OPTIONS = [
+  { value: 'pix', label: 'Pix' },
+  { value: 'money', label: 'Dinheiro' },
+  { value: 'card', label: 'Cartão' },
+];
+
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Ordens de Serviço', href: '/orders' },
   { title: 'Nova Ordem de Serviço', href: '/orders/create' },
 ];
 
-export default function Create({ vehicles, services }: Props) {
+export default function Create({ vehicles, services}: Props) {
   const { data, setData, post, processing, errors } = useForm({
     vehicle_id: '',
     services: [] as OrderService[],
     total: 0,
+    payment_method: '',
   });
 
   const [selectedService, setSelectedService] = useState<string>('');
@@ -135,10 +142,10 @@ export default function Create({ vehicles, services }: Props) {
 
               {data.services.length > 0 && (
                 <div className="border p-4 rounded space-y-2">
-                  <div className='pb-10 font-bold'>Lista de serviços:</div>
+                  <div className='pb-5 font-bold'>Serviços:</div>
                   {data.services.map(s => (
                     <div key={s.service.id} className="flex justify-between">
-                      <span>{s.service.name} - {Number(s.service.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                      <span className='pl-5'>- {s.service.name} - {Number(s.service.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                       <Button variant="destructive" size="sm" onClick={() => removeService(s.service.id)}>Remover</Button>
                     </div>
                   ))}
@@ -148,6 +155,23 @@ export default function Create({ vehicles, services }: Props) {
                   </div>
                 </div>
               )}
+
+              <div>
+                <Label>Forma de pagamento</Label>
+                <Select value={data.payment_method} onValueChange={value => setData('payment_method', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_METHODS_OPTIONS.map(option => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.payment_method && <p className="text-red-500 text-sm mt-1">{errors.payment_method}</p>}
+              </div>
 
               <div className="flex justify-end gap-2 mt-6">
                 <Button type="submit" disabled={processing}>Salvar</Button>

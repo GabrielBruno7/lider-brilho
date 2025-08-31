@@ -40,11 +40,6 @@ const STATUS_OPTIONS = [
   { value: 'canceled', label: 'Cancelado' },
 ];
 
-const PAID_OPTIONS = [
-  { value: '1', label: 'Pago' },
-  { value: '0', label: 'Não pago' },
-];
-
 export default function Edit({ order, client, vehicle }: Props) {
   const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Ordens de Serviço', href: '/orders' },
@@ -54,7 +49,7 @@ export default function Edit({ order, client, vehicle }: Props) {
   const { data, setData, put, processing, errors } = useForm({
     status: order.status,
     total: order.total,
-    paid: order.paid ? "1" : "0", // <- força string
+    paid: order.paid ? "1" : "0",
   });
 
   const [formattedTotal, setFormattedTotal] = useState(
