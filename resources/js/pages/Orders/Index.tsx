@@ -32,7 +32,7 @@ interface PaginatedOrders {
 interface Props {
   orders: PaginatedOrders;
   filters: { client_name?: string; vehicle_plate?: string; status?: string; };
-  flash?: { success?: string; error?: string }; // <- recebe a flash message do Laravel
+  flash?: { success?: string; error?: string };
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -70,7 +70,7 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Ordens de Serviço" />
-      <Toaster position="top-right" /> {/* <- Toast container */}
+      <Toaster position="top-right" />
       <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
         <div className="flex justify-end">
           <Link href={route('orders.create')}>
