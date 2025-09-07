@@ -68,15 +68,15 @@ export default function Index({ vehicles }: Props) {
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Veículos" />
       <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
-        <div className="flex justify-end">
+
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-xl font-bold">Veículos</h1>
           <Link href={route('vehicles.create')}>
-            <Button className="gap-2">
-              <Plus className="w-5 h-5" />
-              Novo Veículo
+            <Button>
+              <Plus/>Veículo
             </Button>
           </Link>
         </div>
-
         <Table>
           <TableHeader>
             <TableRow>

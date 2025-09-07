@@ -73,11 +73,11 @@ export default function Index({ clients }: Props) {
       <Head title="Clientes" />
       <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
 
-        <div className="flex justify-end">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-xl font-bold">Clientes</h1>
           <Link href={route('clients.create')}>
             <Button>
-              <Plus className="w-5 h-5 mr-2" />
-              Novo Cliente
+              <Plus/>Cliente
             </Button>
           </Link>
         </div>

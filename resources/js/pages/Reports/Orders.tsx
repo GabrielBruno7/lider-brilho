@@ -81,7 +81,7 @@ export default function Report({ report: initialReport, start_date, end_date }: 
       styles: { fontSize: 10 },
       headStyles: { fillColor: [41, 128, 185], textColor: 255, halign: 'center' },
       columnStyles: {
-        1: { halign: 'right' }, // Valor alinhado à direita
+        1: { halign: 'right' },
       },
     });
 

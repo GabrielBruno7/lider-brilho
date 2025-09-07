@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Pencil, Eye } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import toast, { Toaster } from 'react-hot-toast'; // <- import do toast
+import toast, { Toaster } from 'react-hot-toast';
 
 interface Client { id: string; name: string; }
 interface Vehicle { id: string; plate: string; model: string; }
@@ -72,10 +72,13 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
       <Head title="Ordens de Serviço" />
       <Toaster position="top-right" />
       <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
-        <div className="flex justify-end">
+
+
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-xl font-bold">Ordens de Serviço</h1>
           <Link href={route('orders.create')}>
             <Button>
-              <Plus className="w-5 h-5 mr-2" /> Nova Ordem de Serviço
+              <Plus/>Ordem de Serviço
             </Button>
           </Link>
         </div>

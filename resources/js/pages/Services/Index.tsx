@@ -62,12 +62,11 @@ export default function Index({ services }: Props) {
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Serviços" />
       <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
-
-        <div className="flex justify-end">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-xl font-bold">Serviços</h1>
           <Link href={route('services.create')}>
             <Button>
-              <Plus className="w-5 h-5 mr-2" />
-              Novo Serviço
+              <Plus/> Serviço
             </Button>
           </Link>
         </div>
