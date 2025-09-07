@@ -8,12 +8,24 @@ use Inertia\Inertia;
 
 class ClientController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $clients = Client::with('vehicles')->get();
+        $query = Client::query();
+
+        // Aplicar filtros
+        if ($request->filled('name')) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $clients = $query->paginate(10)->withQueryString();
 
         return Inertia::render('Clients/Index', [
-            'clients' => $clients
+            'clients' => $clients,
+            'filters' => $request->only(['name', 'status'])
         ]);
     }
 

@@ -1,6 +1,8 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { useState, useEffect } from 'react';
+import debounce from 'lodash.debounce';
 import {
   Table,
   TableBody,
@@ -11,6 +13,8 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Plus, Eye, Pencil, Trash2 } from 'lucide-react';
+import { Input } from "@/components/ui/input";
+import toast, { Toaster } from 'react-hot-toast';
 
 interface Client {
   id: string;
@@ -26,32 +30,48 @@ interface Vehicle {
   client: Client;
 }
 
+interface PaginatedVehicles {
+  data: Vehicle[];
+  links: { url: string | null; label: string; active: boolean }[];
+  current_page: number;
+  last_page: number;
+}
+
 interface Props {
-  vehicles: Vehicle[];
+  vehicles: PaginatedVehicles;
+  filters: { model?: string; plate?: string; client_name?: string; };
+  flash?: { success?: string; error?: string };
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: 'Veículos', href: '/vehicles' },
 ];
 
-function ActionButton({
-  icon: Icon,
-  children,
-  ...props
-}: React.ComponentProps<typeof Button> & { icon: any }) {
-  return (
-    <Button
-      {...props}
-      size="sm"
-      className={`min-w-[110px] justify-center gap-2 ${props.className ?? ""}`}
-    >
-      <Icon className="w-4 h-4" />
-      {children}
-    </Button>
-  );
-}
+export default function Index({ vehicles, filters: initialFilters, flash }: Props) {
+  const [filters, setFilters] = useState({
+    model: initialFilters.model || '',
+    plate: initialFilters.plate || '',
+    client_name: initialFilters.client_name || ''
+  });
 
-export default function Index({ vehicles }: Props) {
+  useEffect(() => {
+    if (flash?.success) toast.success(flash.success);
+    if (flash?.error) toast.error(flash.error);
+  }, [flash]);
+
+  const applyFilters = debounce((newFilters: typeof filters) => {
+    router.get('/vehicles', newFilters, { preserveState: true, replace: true });
+  }, 500);
+
+  function handleFilterChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const newFilters = {
+      ...filters,
+      [e.target.name]: e.target.value
+    };
+    setFilters(newFilters);
+    applyFilters(newFilters);
+  }
+
   const { delete: destroy, processing } = useForm({});
 
   function handleDelete(id: string) {
@@ -67,59 +87,108 @@ export default function Index({ vehicles }: Props) {
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Veículos" />
-      <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
+      <Toaster position="top-right" />
+      <div className="flex flex-col gap-3 ml-6 mr-6 mt-4">
 
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center mb-2">
           <h1 className="text-xl font-bold">Veículos</h1>
           <Link href={route('vehicles.create')}>
-            <Button>
-              <Plus/>Veículo
+            <Button size="sm">
+              <Plus className="w-4 h-4"/>Veículo
             </Button>
           </Link>
         </div>
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Modelo</TableHead>
-              <TableHead>Placa</TableHead>
-              <TableHead>Cor</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+            <TableRow className="h-10">
+              <TableHead className="py-2">Modelo</TableHead>
+              <TableHead className="py-2">Placa</TableHead>
+              <TableHead className="py-2">Cor</TableHead>
+              <TableHead className="py-2">Cliente</TableHead>
+              <TableHead className="text-right py-2">Ações</TableHead>
+            </TableRow>
+            <TableRow className="h-12">
+              <TableCell className="py-1">
+                <Input
+                  name="model"
+                  placeholder="Filtrar Modelo"
+                  value={filters.model}
+                  onChange={handleFilterChange}
+                  className="h-8"
+                />
+              </TableCell>
+              <TableCell className="py-1">
+                <Input
+                  name="plate"
+                  placeholder="Filtrar Placa"
+                  value={filters.plate}
+                  onChange={handleFilterChange}
+                  className="h-8"
+                />
+              </TableCell>
+              <TableCell className="py-1">
+                {/* Cor não tem filtro */}
+              </TableCell>
+              <TableCell className="py-1">
+                <Input
+                  name="client_name"
+                  placeholder="Filtrar Cliente"
+                  value={filters.client_name}
+                  onChange={handleFilterChange}
+                  className="h-8"
+                />
+              </TableCell>
+              <TableCell className="py-1">
+                {/* Ações não tem filtro */}
+              </TableCell>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {vehicles.map((vehicle) => (
-              <TableRow key={vehicle.id}>
-                <TableCell>{vehicle.model}</TableCell>
-                <TableCell>{vehicle.plate_formatted ?? vehicle.plate}</TableCell>
-                <TableCell>{vehicle.color}</TableCell>
-                <TableCell>{vehicle.client.name}</TableCell>
-                <TableCell>
-                  <div className="flex gap-2 justify-end">
+            {vehicles.data.map((vehicle) => (
+              <TableRow key={vehicle.id} className="h-12">
+                <TableCell className="py-2">{vehicle.model}</TableCell>
+                <TableCell className="py-2">{vehicle.plate_formatted ?? vehicle.plate}</TableCell>
+                <TableCell className="py-2">{vehicle.color}</TableCell>
+                <TableCell className="py-2">{vehicle.client.name}</TableCell>
+                <TableCell className="py-2">
+                  <div className="flex gap-1 justify-end">
                     <Link href={`/vehicles/${vehicle.id}`}>
-                      <ActionButton icon={Eye} variant="secondary">
-                        Visualizar
-                      </ActionButton>
+                      <Button size="sm" variant="secondary">
+                        <Eye className="w-4 h-4 mr-1"/>Ver
+                      </Button>
                     </Link>
                     <Link href={`/vehicles/${vehicle.id}/edit`}>
-                      <ActionButton icon={Pencil} variant="secondary">
-                        Editar
-                      </ActionButton>
+                      <Button size="sm" variant="secondary">
+                        <Pencil className="w-4 h-4 mr-1"/>Editar
+                      </Button>
                     </Link>
-                    <ActionButton
-                      icon={Trash2}
+                    <Button
+                      size="sm"
                       variant="destructive"
                       disabled={processing}
                       onClick={() => handleDelete(vehicle.id)}
                     >
-                      Excluir
-                    </ActionButton>
+                      <Trash2 className="w-4 h-4 mr-1"/>Excluir
+                    </Button>
                   </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+
+        <div className="flex justify-end mt-2 gap-1">
+          {vehicles.links.map((link, idx) => (
+            <Button
+              key={idx}
+              variant={link.active ? 'default' : 'outline'}
+              disabled={!link.url}
+              size="sm"
+              onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
+              dangerouslySetInnerHTML={{ __html: link.label }}
+            />
+          ))}
+        </div>
       </div>
     </AppLayout>
   );

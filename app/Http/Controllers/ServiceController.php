@@ -9,12 +9,20 @@ use Inertia\Inertia;
 
 class ServiceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $services = Service::all();
+        $query = Service::query();
+
+        // Aplicar filtros
+        if ($request->filled('name')) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        $services = $query->paginate(10)->withQueryString();
 
         return Inertia::render('Services/Index', [
-            'services' => $services
+            'services' => $services,
+            'filters' => $request->only(['name'])
         ]);
     }
 

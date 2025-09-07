@@ -10,15 +10,32 @@ use Inertia\Inertia;
 
 class VehicleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $vehicles = Vehicle::with('client')
-            ->orderBy('created_at', 'desc')
-            ->get()
-        ;
+        $query = Vehicle::with('client');
+
+        // Aplicar filtros
+        if ($request->filled('model')) {
+            $query->where('model', 'like', '%' . $request->model . '%');
+        }
+
+        if ($request->filled('plate')) {
+            $query->where('plate', 'like', '%' . $request->plate . '%');
+        }
+
+        if ($request->filled('client_name')) {
+            $query->whereHas('client', function($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->client_name . '%');
+            });
+        }
+
+        $vehicles = $query->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render('Vehicles/Index', [
-            'vehicles' => $vehicles
+            'vehicles' => $vehicles,
+            'filters' => $request->only(['model', 'plate', 'client_name'])
         ]);
     }
 

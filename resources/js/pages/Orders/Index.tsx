@@ -71,51 +71,52 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Ordens de Serviço" />
       <Toaster position="top-right" />
-      <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
+      <div className="flex flex-col gap-3 ml-6 mr-6 mt-4">
 
-
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center mb-2">
           <h1 className="text-xl font-bold">Ordens de Serviço</h1>
           <Link href={route('orders.create')}>
-            <Button>
-              <Plus/>Ordem de Serviço
+            <Button size="sm">
+              <Plus className="w-4 h-4"/>Ordem de Serviço
             </Button>
           </Link>
         </div>
 
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Veículo</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+            <TableRow className="h-10">
+              <TableHead className="py-2">Cliente</TableHead>
+              <TableHead className="py-2">Veículo</TableHead>
+              <TableHead className="py-2">Status</TableHead>
+              <TableHead className="text-right py-2">Ações</TableHead>
             </TableRow>
-            <TableRow>
-              <TableCell>
+            <TableRow className="h-12">
+              <TableCell className="py-1">
                 <Input
                   name="client_name"
                   placeholder="Filtrar Cliente"
                   value={filters.client_name}
                   onChange={handleFilterChange}
+                  className="h-8"
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className="py-1">
                 <Input
                   name="vehicle_plate"
                   placeholder="Filtrar Placa"
                   value={filters.vehicle_plate}
                   onChange={handleFilterChange}
+                  className="h-8"
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className="py-1">
                 <Select
                   value={filters.status}
                   onValueChange={(value) =>
                     handleFilterChange({ name: 'status', value })
                   }
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full h-8">
                     <SelectValue placeholder="Todos" />
                   </SelectTrigger>
                   <SelectContent>
@@ -132,22 +133,22 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
 
           <TableBody>
             {orders.data.map(order => (
-              <TableRow key={order.id}>
-                <TableCell>{order.client.name}</TableCell>
-                <TableCell>{order.vehicle.plate} - {order.vehicle.model}</TableCell>
-                <TableCell>
+              <TableRow key={order.id} className="h-12">
+                <TableCell className="py-2">{order.client.name}</TableCell>
+                <TableCell className="py-2">{order.vehicle.plate} - {order.vehicle.model}</TableCell>
+                <TableCell className="py-2">
                   <span className={order.status_formatted.color}>
                     {order.status_formatted.text}
                   </span>
                 </TableCell>
                 
-                <TableCell>
-                  <div className="flex gap-2 justify-end">
+                <TableCell className="py-2">
+                  <div className="flex gap-1 justify-end">
                     <Link href={`/orders/${order.id}`}>
-                      <Button variant="outline"><Eye className="w-4 h-4 mr-1" /> Visualizar</Button>
+                      <Button variant="outline" size="sm"><Eye className="w-4 h-4 mr-1" /> Ver</Button>
                     </Link>
                     <Link href={`/orders/${order.id}/edit`}>
-                      <Button variant="outline"><Pencil className="w-4 h-4 mr-1" /> Editar</Button>
+                      <Button variant="outline" size="sm"><Pencil className="w-4 h-4 mr-1" /> Editar</Button>
                     </Link>
                   </div>
                 </TableCell>
@@ -156,12 +157,13 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
           </TableBody>
         </Table>
 
-        <div className="flex justify-end mt-4 gap-2">
+        <div className="flex justify-end mt-2 gap-1">
           {orders.links.map((link, idx) => (
             <Button
               key={idx}
               variant={link.active ? 'default' : 'outline'}
               disabled={!link.url}
+              size="sm"
               onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
               dangerouslySetInnerHTML={{ __html: link.label }}
             />
