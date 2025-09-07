@@ -37,7 +37,7 @@ class OrderController extends Controller
 
     public function create()
     {
-        $vehicles = Vehicle::all();
+        $vehicles = Vehicle::with('client')->get();
         $services = Service::all();
 
         return Inertia::render('Orders/Create', [

@@ -8,11 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { WrenchIcon } from 'lucide-react';
 
 interface Vehicle {
   id: string;
   plate: string;
+  model: string;
+  client: {
+    id: string;
+    name: string;
+  };
 }
 
 interface Service {
@@ -80,7 +86,7 @@ export default function Create({ vehicles, services}: Props) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    post('/orders', data);
+    post('/orders');
   }
 
   return (
@@ -96,16 +102,17 @@ export default function Create({ vehicles, services}: Props) {
             <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
               <div>
                 <Label htmlFor="vehicle">Selecionar Veículo</Label>
-                <Select value={data.vehicle_id} onValueChange={value => setData('vehicle_id', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione um veículo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {vehicles.map(vehicle => (
-                      <SelectItem key={vehicle.id} value={vehicle.id}>{vehicle.plate} - {vehicle.model}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  options={vehicles.map(vehicle => ({
+                    value: vehicle.id,
+                    label: `${vehicle.plate} - ${vehicle.model} (${vehicle.client.name})`
+                  }))}
+                  value={data.vehicle_id}
+                  onValueChange={value => setData('vehicle_id', value)}
+                  placeholder="Selecione um veículo"
+                  searchPlaceholder="Pesquisar por placa, modelo ou cliente..."
+                  emptyMessage="Nenhum veículo encontrado."
+                />
                 {errors.vehicle_id && <p className="text-red-500 text-sm mt-1">{errors.vehicle_id}</p>}
               </div>
 
