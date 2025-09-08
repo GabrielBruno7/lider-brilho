@@ -5,10 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect } from 'react';
 import debounce from 'lodash.debounce';
-import { Download } from "lucide-react";
+import { Download, TrendingUp, DollarSign, FileText, Calendar, Filter } from "lucide-react";
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable'; // Import correto para Vite + TS
+import autoTable from 'jspdf-autotable';
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { formatCurrency } from "@/lib/currency";
 
 interface Order {
   id: number;
@@ -17,32 +20,40 @@ interface Order {
   date: string;
 }
 
+interface ReportData {
+  total_orders: number;
+  total_value: number;
+  orders: Order[];
+}
+
 interface Props {
-  report: {
-    total_orders: number;
-    total_value: number;
-    orders: Order[];
-  };
+  report: ReportData;
   start_date?: string;
   end_date?: string;
 }
 
 export default function Report({ report: initialReport, start_date, end_date }: Props) {
-  const [report, setReport] = useState(initialReport);
+  const [report, setReport] = useState<ReportData>(initialReport);
   const [startDate, setStartDate] = useState(start_date || '');
   const [endDate, setEndDate] = useState(end_date || '');
+  const [isLoading, setIsLoading] = useState(false);
 
   // Função para buscar o relatório via Inertia
   const fetchReport = debounce((start?: string, end?: string) => {
+    setIsLoading(true);
     const params: Record<string, string> = {};
     if (start) params.start_date = start;
     if (end) params.end_date = end;
 
     router.get('/dashboard/report', params, {
       preserveState: true,
-      onSuccess: page => {
+      onSuccess: (page: any) => {
         setReport(page.props.report);
+        setIsLoading(false);
       },
+      onError: () => {
+        setIsLoading(false);
+      }
     });
   }, 400);
 
@@ -50,118 +61,240 @@ export default function Report({ report: initialReport, start_date, end_date }: 
     fetchReport(startDate, endDate);
   }, [startDate, endDate]);
 
+  // Calcular métricas adicionais
+  const averageOrderValue = report.total_orders > 0 ? Number(report.total_value) / report.total_orders : 0;
+  const periodDays = startDate && endDate ? 
+    Math.ceil((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24)) + 1 : 
+    7;
+  const dailyAverage = Number(report.total_value) / periodDays;
+
   // Função para gerar PDF
   const exportPDF = () => {
     const doc = new jsPDF();
 
-    // Título
-    doc.setFontSize(18);
-    doc.text('Relatório de Pedidos', 14, 20);
+    // Cabeçalho
+    doc.setFontSize(20);
+    doc.setTextColor(41, 128, 185);
+    doc.text('Relatório Financeiro', 14, 20);
 
-    // Totais
+    // Período
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    const period = startDate && endDate ? 
+      `Período: ${startDate.split('-').reverse().join('/')} - ${endDate.split('-').reverse().join('/')}` :
+      'Período: Últimos 7 dias';
+    doc.text(period, 14, 30);
+
+    // Métricas principais
     doc.setFontSize(12);
-    doc.text(`Total de Pedidos: ${report.total_orders}`, 14, 30);
-    doc.text(
-      `Valor Total: ${report.total_value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,
-      14,
-      36
-    );
+    doc.setTextColor(0, 0, 0);
+    doc.text('RESUMO EXECUTIVO', 14, 45);
+    
+    doc.setFontSize(10);
+    doc.text(`• Total de Serviços: ${report.total_orders}`, 14, 55);
+    doc.text(`• Faturamento Total: ${formatCurrency(Number(report.total_value))}`, 14, 62);
+    doc.text(`• Ticket Médio: ${formatCurrency(averageOrderValue)}`, 14, 69);
+    doc.text(`• Média Diária: ${formatCurrency(dailyAverage)}`, 14, 76);
 
-    // Tabela
+    // Tabela detalhada
     const tableData = report.orders.map(o => [
       o.client,
-      o.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+      formatCurrency(Number(o.value)),
       o.date.split('-').reverse().join('/'),
     ]);
 
     autoTable(doc, {
       head: [['Cliente', 'Valor', 'Data']],
       body: tableData,
-      startY: 45,
-      styles: { fontSize: 10 },
+      startY: 85,
+      styles: { fontSize: 9 },
       headStyles: { fillColor: [41, 128, 185], textColor: 255, halign: 'center' },
       columnStyles: {
         1: { halign: 'right' },
+        2: { halign: 'center' },
       },
     });
 
-    doc.save(`relatorio_financeiro.pdf`);
-  };    
+    doc.save(`relatorio_financeiro_${new Date().toISOString().split('T')[0]}.pdf`);
+  };
 
   return (
     <AppLayout breadcrumbs={[{ title: 'Financeiro', href: '/dashboard/report' }]}>
-      <Head title="Relatório de Pedidos" />
+      <Head title="Relatório Financeiro" />
 
-      <div className="flex flex-col gap-6 ml-10 mr-10 mt-8">
-        {/* Filtros */}
-        <div className="flex gap-4 items-end">
-          <div className="flex flex-col">
-            <label className="text-sm font-medium mb-1">Data Início</label>
-            <Input
-              type="date"
-              value={startDate}
-              onChange={e => setStartDate(e.target.value)}
-              max={new Date().toISOString().split('T')[0]}
-            />
+      <div className="space-y-6 p-6">
+        {/* Header Section */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Relatório Financeiro</h1>
+            <p className="text-muted-foreground">
+              Acompanhe o desempenho financeiro dos seus serviços
+            </p>
           </div>
-          <div className="flex flex-col">
-            <label className="text-sm font-medium mb-1">Data Fim</label>
-            <Input
-              type="date"
-              value={endDate}
-              onChange={e => setEndDate(e.target.value)}
-              max={new Date().toISOString().split('T')[0]}
-            />
-          </div>
-
-            <div className="flex flex-col">
-                <Button onClick={exportPDF} className="ml-auto flex items-center gap-2">
-                <Download className="w-4 h-4" />
-                Exportar PDF
-                </Button>
-            </div>
+          
+          <Button onClick={exportPDF} className="flex items-center gap-2 lg:w-auto">
+            <Download className="w-4 h-4" />
+            Exportar PDF
+          </Button>
         </div>
 
-        {/* Cards de total */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* Filtros */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Filter className="w-5 h-5" />
+              Filtros
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col space-y-2">
+                <label className="text-sm font-medium">Data Início</label>
+                <Input
+                  type="date"
+                  value={startDate}
+                  onChange={e => setStartDate(e.target.value)}
+                  max={new Date().toISOString().split('T')[0]}
+                  className="w-full sm:w-auto"
+                />
+              </div>
+              <div className="flex flex-col space-y-2">
+                <label className="text-sm font-medium">Data Fim</label>
+                <Input
+                  type="date"
+                  value={endDate}
+                  onChange={e => setEndDate(e.target.value)}
+                  max={new Date().toISOString().split('T')[0]}
+                  className="w-full sm:w-auto"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* KPI Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card>
-            <CardHeader>
-              <CardTitle>Serviços Realizados:</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total de Serviços</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
-            <CardContent className="text-2xl font-bold">{report.total_orders}</CardContent>
+            <CardContent>
+              <div className="text-2xl font-bold">{report.total_orders}</div>
+              <p className="text-xs text-muted-foreground">
+                {periodDays > 1 ? `${periodDays} dias` : 'hoje'}
+              </p>
+            </CardContent>
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle>Valor Total:</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Faturamento Total</CardTitle>
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
-            <CardContent className="text-2xl font-bold">
-              {report.total_value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {formatCurrency(Number(report.total_value))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Revenue no período
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Ticket Médio</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {formatCurrency(averageOrderValue)}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Por serviço realizado
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Média Diária</CardTitle>
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {formatCurrency(dailyAverage)}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Faturamento por dia
+              </p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Tabela */}
-        <Table className="mt-6">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Cliente</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
-              <TableHead>Data</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {report.orders.map(order => (
-              <TableRow key={order.id}>
-                <TableCell>{order.client}</TableCell>
-                <TableCell className="text-right">
-                  {order.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                </TableCell>
-                <TableCell>{order.date.split('-').reverse().join('/')}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        {/* Tabela de Pedidos */}
+        <Card className="flex flex-col">
+          <CardHeader className="flex-shrink-0">
+            <CardTitle className="flex items-center justify-between">
+              <span>Serviços Realizados</span>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{report.orders.length} registros</Badge>
+                {report.orders.length > 10 && (
+                  <Badge variant="outline" className="text-xs">
+                    Scroll ↓
+                  </Badge>
+                )}
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 overflow-hidden">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="text-muted-foreground">Carregando...</div>
+              </div>
+            ) : report.orders.length > 0 ? (
+              <div className="relative">
+                <div className="rounded-md border max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+                  <Table>
+                    <TableHeader className="sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10 border-b">
+                      <TableRow>
+                        <TableHead>Cliente</TableHead>
+                        <TableHead className="text-right">Valor</TableHead>
+                        <TableHead className="text-center">Data</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {report.orders.map(order => (
+                        <TableRow key={order.id}>
+                          <TableCell className="font-medium">{order.client}</TableCell>
+                          <TableCell className="text-right font-mono">
+                            {formatCurrency(Number(order.value))}
+                          </TableCell>
+                          <TableCell className="text-center">
+                            {order.date.split('-').reverse().join('/')}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                {/* Gradiente indicador de scroll */}
+                {report.orders.length > 10 && (
+                  <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-background/80 to-transparent pointer-events-none rounded-b-md" />
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold">Nenhum serviço encontrado</h3>
+                <p className="text-muted-foreground">
+                  Não há registros para o período selecionado.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </AppLayout>
   );
