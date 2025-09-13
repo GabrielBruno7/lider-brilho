@@ -55,6 +55,11 @@ class HandleInertiaRequests extends Middleware
                 'success' => $request->session()->get('success'),
                 'error'   => $request->session()->get('error'),
             ],
+            'translations' => [
+                'validation' => __('validation'),
+                'auth' => __('auth'),
+                'passwords' => __('passwords'),
+            ],
         ];
     }
 }
