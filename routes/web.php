@@ -14,14 +14,20 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::middleware(['role:financial'])->group(function () {
+        Route::get('/dashboard/report', [ReportController::class, 'dashboard'])->name('dashboard.report');
+    });
 });
 
-Route::resource('clients', ClientController::class);
-Route::resource('vehicles', VehicleController::class);
-Route::resource('services', ServiceController::class);
-Route::resource('orders', OrderController::class);
-
-Route::get('/dashboard/report', [ReportController::class, 'dashboard'])->name('dashboard.report');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::middleware(['role:employee'])->group(function () {
+        Route::resource('clients', ClientController::class);
+        Route::resource('services', ServiceController::class);
+        Route::resource('vehicles', VehicleController::class);
+        Route::resource('orders', OrderController::class);
+    });
+});
 
 
 require __DIR__.'/settings.php';

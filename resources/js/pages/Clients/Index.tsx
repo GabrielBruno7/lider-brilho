@@ -4,6 +4,7 @@ import { type BreadcrumbItem } from '@/types'
 import { useForm } from '@inertiajs/react'
 import { useState, useEffect } from 'react'
 import debounce from 'lodash.debounce'
+import { RoleGuard } from '@/components/role-guard'
 import {
   Table,
   TableBody,
@@ -125,10 +126,8 @@ export default function Index({ clients, filters: initialFilters, flash }: Props
                 />
               </TableCell>
               <TableCell className="py-1">
-                {/* Documento não tem filtro */}
               </TableCell>
               <TableCell className="py-1">
-                {/* Telefone não tem filtro */}
               </TableCell>
               <TableCell className="py-1">
                 <Select
@@ -148,7 +147,6 @@ export default function Index({ clients, filters: initialFilters, flash }: Props
                 </Select>
               </TableCell>
               <TableCell className="py-1">
-                {/* Ações não tem filtro */}
               </TableCell>
             </TableRow>
           </TableHeader>
@@ -173,15 +171,17 @@ export default function Index({ clients, filters: initialFilters, flash }: Props
                     <Link href={`/clients/${client.id}/edit`}>
                       <Button size="sm" variant="secondary"><Pencil className="w-4 h-4 mr-1"/>Editar</Button>
                     </Link>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      disabled={processing}
-                      onClick={() => handleDelete(client.id, client.status)}
-                    >
-                      {client.status === "active" ? <Trash2 className="w-4 h-4 mr-1"/> : <RotateCcw className="w-4 h-4 mr-1"/>}
-                      {client.status === "active" ? "Desativar" : "Ativar"}
-                    </Button>
+                    <RoleGuard adminOnly>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        disabled={processing}
+                        onClick={() => handleDelete(client.id, client.status)}
+                      >
+                        {client.status === "active" ? <Trash2 className="w-4 h-4 mr-1"/> : <RotateCcw className="w-4 h-4 mr-1"/>}
+                        {client.status === "active" ? "Desativar" : "Ativar"}
+                      </Button>
+                    </RoleGuard>
                   </div>
                 </TableCell>
               </TableRow>

@@ -2,48 +2,66 @@ import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
+import { type NavItem, type SharedData } from '@/types';
+import { isEmployee, isFinancial} from '@/lib/roles';
+import { Link, usePage } from '@inertiajs/react';
 import { CarFrontIcon, User2Icon, WrenchIcon, Wallet, BookmarkCheck, LayoutGrid } from 'lucide-react';
 import AppLogo from './app-logo';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Ordens de serviços',
-        href: '/orders',
-        icon: BookmarkCheck,
-    },
-    {
-        title: 'Financeiro',
-        href: '/dashboard/report',
-        icon: Wallet,
-    },
-    {
-        title: 'Clientes',
-        href: '/clients',
-        icon: User2Icon,
-    },
-    {
-        title: 'Veículos',
-        href: '/vehicles',
-        icon: CarFrontIcon,
-    },
-    {
-        title: 'Serviços',
-        href: '/services',
-        icon: WrenchIcon,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-];
+import { RoleGuard } from './role-guard';
 
 export function AppSidebar() {
+    const { auth } = usePage<SharedData>().props;
+    const userRole = auth.user.role;
+
+    const getNavItems = (): NavItem[] => {
+        const items: NavItem[] = [
+            {
+                title: 'Dashboard',
+                href: '/dashboard',
+                icon: LayoutGrid,
+            },
+        ];
+
+        if (isFinancial(userRole)) {
+            items.push({
+                title: 'Financeiro',
+                href: '/dashboard/report',
+                icon: Wallet,
+            });
+        }
+        
+
+        if (isEmployee(userRole)) {
+            items.push({
+                title: 'Ordens de serviços',
+                href: '/orders',
+                icon: BookmarkCheck,
+            });
+
+            items.push({
+                title: 'Clientes',
+                href: '/clients',
+                icon: User2Icon,
+            });
+
+            items.push({
+                title: 'Veículos',
+                href: '/vehicles',
+                icon: CarFrontIcon,
+            });
+
+            items.push({
+                title: 'Serviços',
+                href: '/services',
+                icon: WrenchIcon,
+            });
+        }
+
+        return items;
+    };
+
+    const footerNavItems: NavItem[] = [];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -59,7 +77,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={getNavItems()} />
             </SidebarContent>
 
             <SidebarFooter>

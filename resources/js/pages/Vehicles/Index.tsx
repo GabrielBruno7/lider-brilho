@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Eye, Pencil, Trash2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import toast, { Toaster } from 'react-hot-toast';
+import { RoleGuard } from '@/components/role-guard';
 
 interface Client {
   id: string;
@@ -127,7 +128,6 @@ export default function Index({ vehicles, filters: initialFilters, flash }: Prop
                 />
               </TableCell>
               <TableCell className="py-1">
-                {/* Cor não tem filtro */}
               </TableCell>
               <TableCell className="py-1">
                 <Input
@@ -139,7 +139,6 @@ export default function Index({ vehicles, filters: initialFilters, flash }: Prop
                 />
               </TableCell>
               <TableCell className="py-1">
-                {/* Ações não tem filtro */}
               </TableCell>
             </TableRow>
           </TableHeader>
@@ -162,14 +161,16 @@ export default function Index({ vehicles, filters: initialFilters, flash }: Prop
                         <Pencil className="w-4 h-4 mr-1"/>Editar
                       </Button>
                     </Link>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      disabled={processing}
-                      onClick={() => handleDelete(vehicle.id)}
-                    >
-                      <Trash2 className="w-4 h-4 mr-1"/>Excluir
-                    </Button>
+                    <RoleGuard adminOnly>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        disabled={processing}
+                        onClick={() => handleDelete(vehicle.id)}
+                      >
+                        <Trash2 className="w-4 h-4 mr-1"/>Excluir
+                      </Button>
+                    </RoleGuard>
                   </div>
                 </TableCell>
               </TableRow>
