@@ -29,7 +29,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('orders', OrderController::class);
     });
 
-    // Rotas para sistema de logs - apenas para admins
     Route::middleware(['role:admin'])->group(function () {
         Route::prefix('logs')->name('error-logs.')->group(function () {
             Route::get('/', [ErrorLogController::class, 'index'])->name('index');
@@ -38,27 +37,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/export/csv', [ErrorLogController::class, 'export'])->name('export');
             Route::get('/api/dashboard', [ErrorLogController::class, 'dashboard'])->name('dashboard');
         });
-        
-        // Rota de teste para demonstrar o sistema de logs
-        Route::get('/test-logs', function () {
-            \App\Services\ErrorLogService::logInfo('Teste do sistema de logs executado', [
-                'user_id' => \Illuminate\Support\Facades\Auth::id(),
-                'timestamp' => now()->toDateTimeString(),
-                'test_data' => ['status' => 'success', 'message' => 'Sistema funcionando']
-            ]);
-            
-            // Simular um erro para teste
-            try {
-                throw new \Exception('Erro simulado para teste do sistema de logs');
-            } catch (\Exception $e) {
-                \App\Services\ErrorLogService::log($e, request(), 'error', [
-                    'test_type' => 'simulated_error',
-                    'user_action' => 'testing_log_system'
-                ]);
-            }
-            
-            return redirect()->route('error-logs.index')->with('success', 'Logs de teste criados! Verifique na lista de logs.');
-        })->name('test-logs');
     });
 });
 
