@@ -7,11 +7,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
+import toast, { Toaster } from 'react-hot-toast';
+import { useEffect } from 'react';
 
-export default function Register() {
+export default function Register({ flash }: { flash?: { success?: string; error?: string } }) {
+    useEffect(() => {
+        if (flash?.success) toast.success(flash.success);
+        if (flash?.error) toast.error(flash.error);
+    }, [flash]);
+
     return (
         <AuthLayout title="Criar uma conta" description="Digite seus dados abaixo para criar sua conta">
             <Head title="Registrar" />
+            <Toaster position="top-right" />
             <Form
                 method="post"
                 action={route('register')}

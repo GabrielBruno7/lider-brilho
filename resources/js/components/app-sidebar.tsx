@@ -3,9 +3,9 @@ import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
-import { isEmployee, isFinancial} from '@/lib/roles';
+import { isEmployee, isFinancial, isAdmin} from '@/lib/roles';
 import { Link, usePage } from '@inertiajs/react';
-import { CarFrontIcon, User2Icon, WrenchIcon, Wallet, BookmarkCheck, LayoutGrid } from 'lucide-react';
+import { CarFrontIcon, User2Icon, WrenchIcon, Wallet, BookmarkCheck, LayoutGrid, FileText } from 'lucide-react';
 import AppLogo from './app-logo';
 import { RoleGuard } from './role-guard';
 
@@ -54,6 +54,14 @@ export function AppSidebar() {
                 title: 'Serviços',
                 href: '/services',
                 icon: WrenchIcon,
+            });
+        }
+
+        if (isAdmin(userRole)) {
+            items.push({
+                title: 'Logs do Sistema',
+                href: '/logs',
+                icon: FileText,
             });
         }
 

@@ -3,6 +3,8 @@ import AppLayout from "@/layouts/app-layout";
 import { type BreadcrumbItem } from "@/types";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Car, Clock, CheckCircle, DollarSign } from "lucide-react";
+import toast, { Toaster } from 'react-hot-toast';
+import { useEffect } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
   { title: "Dashboard", href: "/dashboard" },
@@ -24,6 +26,7 @@ type DashboardProps = {
   ordersFinished: number;
   revenueWeek: number;
   latestOrders: OrderItem[];
+  flash?: { success?: string; error?: string };
 };
 
 export default function Dashboard({
@@ -32,10 +35,17 @@ export default function Dashboard({
   ordersFinished,
   revenueWeek,
   latestOrders,
+  flash,
 }: DashboardProps) {
+  useEffect(() => {
+    if (flash?.success) toast.success(flash.success);
+    if (flash?.error) toast.error(flash.error);
+  }, [flash]);
+
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Dashboard" />
+      <Toaster position="top-right" />
 
       <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 overflow-x-auto">
 

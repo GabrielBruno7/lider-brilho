@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use App\Models\Service;
+use App\Services\ErrorLogService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -33,15 +34,24 @@ class ServiceController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:55',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0|max:999999.99',
-        ]);
+        try {
+            $data = $request->validate([
+                'name' => 'required|string|max:55',
+                'description' => 'nullable|string',
+                'price' => 'required|numeric|min:0|max:999999.99',
+            ]);
 
-        Service::create($data);
+            Service::create($data);
 
-        return redirect()->route('services.index')->with('success', 'Serviço criado com sucesso!');
+            return redirect()->route('services.index')->with('success', 'Serviço criado com sucesso!');
+        } catch (\Throwable $e) {
+            ErrorLogService::log($e, $request, 'error', [
+                'action' => 'store_service',
+                'input_data' => $request->only(['name', 'description', 'price'])
+            ]);
+            
+            return redirect()->route('services.index')->with('error', 'Houve um problema ao criar o serviço.');
+        }
     }
 
     public function edit(Service $service)
@@ -53,21 +63,41 @@ class ServiceController extends Controller
 
     public function update(Request $request, Service $service)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:55',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0|max:999999.99',
-        ]);
+        try {
+            $data = $request->validate([
+                'name' => 'required|string|max:55',
+                'description' => 'nullable|string',
+                'price' => 'required|numeric|min:0|max:999999.99',
+            ]);
 
-        $service->update($data);
+            $service->update($data);
 
-        return redirect()->route('services.index');
+            return redirect()->route('services.index')->with('success', 'Serviço atualizado com sucesso!');
+        } catch (\Throwable $e) {
+            ErrorLogService::log($e, $request, 'error', [
+                'action' => 'update_service',
+                'service_id' => $service->id,
+                'input_data' => $request->only(['name', 'description', 'price'])
+            ]);
+            
+            return redirect()->route('services.index')->with('error', 'Houve um problema ao atualizar o serviço.');
+        }
     }
 
     public function destroy(Service $service)
     {
-        $service->delete();
-        return redirect()->route('services.index');
+        try {
+            $service->delete();
+            return redirect()->route('services.index')->with('success', 'Serviço excluído com sucesso!');
+        } catch (\Throwable $e) {
+            ErrorLogService::log($e, request(), 'error', [
+                'action' => 'destroy_service',
+                'service_id' => $service->id,
+                'service_name' => $service->name
+            ]);
+            
+            return redirect()->route('services.index')->with('error', 'Houve um problema ao excluir o serviço.');
+        }
     }
 
     public function show(Client $client)

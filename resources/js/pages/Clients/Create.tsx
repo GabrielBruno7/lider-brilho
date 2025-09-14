@@ -7,19 +7,30 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import toast, { Toaster } from 'react-hot-toast';
+import { useEffect } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Clientes', href: '/clients' },
     { title: 'Novo Cliente', href: '/clients/create' },
 ];
 
-export default function Create() {
+interface Props {
+    flash?: { success?: string; error?: string };
+}
+
+export default function Create({ flash }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         document: '',
         phone: '',
         status: 'active',
     });
+
+    useEffect(() => {
+        if (flash?.success) toast.success(flash.success);
+        if (flash?.error) toast.error(flash.error);
+    }, [flash]);
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -28,8 +39,9 @@ export default function Create() {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Novo Cliente" />
-            <div className="w-200 mx-auto mt-8">
+            <Head title="Criar Cliente" />
+            <Toaster position="top-right" />
+            <div className="max-w-2xl mx-auto mt-8">
                 <Card>
                     <CardHeader>
                         <CardTitle>Novo Cliente</CardTitle>

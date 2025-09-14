@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/currency";
+import toast, { Toaster } from 'react-hot-toast';
 
 interface Order {
   id: number;
@@ -30,13 +31,19 @@ interface Props {
   report: ReportData;
   start_date?: string;
   end_date?: string;
+  flash?: { success?: string; error?: string };
 }
 
-export default function Report({ report: initialReport, start_date, end_date }: Props) {
+export default function Report({ report: initialReport, start_date, end_date, flash }: Props) {
   const [report, setReport] = useState<ReportData>(initialReport);
   const [startDate, setStartDate] = useState(start_date || '');
   const [endDate, setEndDate] = useState(end_date || '');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (flash?.success) toast.success(flash.success);
+    if (flash?.error) toast.error(flash.error);
+  }, [flash]);
 
   // Função para buscar o relatório via Inertia
   const fetchReport = debounce((start?: string, end?: string) => {
@@ -121,6 +128,7 @@ export default function Report({ report: initialReport, start_date, end_date }: 
   return (
     <AppLayout breadcrumbs={[{ title: 'Financeiro', href: '/dashboard/report' }]}>
       <Head title="Relatório Financeiro" />
+      <Toaster position="top-right" />
 
       <div className="space-y-6 p-6">
         {/* Header Section */}

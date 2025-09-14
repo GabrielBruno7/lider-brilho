@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Services\ErrorLogService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -36,16 +37,25 @@ class ClientController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:55',
-            'document' => 'nullable|string|max:14',
-            'phone' => 'required|string|max:11',
-            'status' => 'required|in:active,inactive',
-        ]);
+        try {
+            $data = $request->validate([
+                'name' => 'required|string|max:55',
+                'document' => 'nullable|string|max:14',
+                'phone' => 'required|string|max:11',
+                'status' => 'required|in:active,inactive',
+            ]);
 
-        Client::create($data);
+            Client::create($data);
 
-        return redirect()->route('clients.index');
+            return redirect()->route('clients.index')->with('success', 'Cliente criado com sucesso!');
+        } catch (\Throwable $e) {
+            ErrorLogService::log($e, $request, 'error', [
+                'action' => 'store_client',
+                'input_data' => $request->only(['name', 'document', 'phone', 'status'])
+            ]);
+            
+            return redirect()->route('clients.index')->with('error', 'Houve um problema ao criar o cliente.');
+        }
     }
 
     public function edit(Client $client)
@@ -57,28 +67,48 @@ class ClientController extends Controller
 
     public function update(Request $request, Client $client)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:55',
-            'document' => 'nullable|string|max:14',
-            'phone' => 'required|string|max:11',
-            'status' => 'required|in:active,inactive',
-        ]);
+        try {
+            $data = $request->validate([
+                'name' => 'required|string|max:55',
+                'document' => 'nullable|string|max:14',
+                'phone' => 'required|string|max:11',
+                'status' => 'required|in:active,inactive',
+            ]);
 
-        $client->update($data);
+            $client->update($data);
 
-        return redirect()->route('clients.index');
+            return redirect()->route('clients.index')->with('success', 'Cliente atualizado com sucesso!');
+        } catch (\Throwable $e) {
+            ErrorLogService::log($e, $request, 'error', [
+                'action' => 'update_client',
+                'client_id' => $client->id,
+                'input_data' => $request->only(['name', 'document', 'phone', 'status'])
+            ]);
+            
+            return redirect()->route('clients.index')->with('error', 'Houve um problema ao atualizar o cliente.');
+        }
     }
 
     public function destroy(Client $client)
     {
-        match ($client->status) {
-            Client::STATUS_INACTIVE => $client->status = Client::STATUS_ACTIVE,
-            Client::STATUS_ACTIVE => $client->status = Client::STATUS_INACTIVE
-        };
+        try {
+            match ($client->status) {
+                Client::STATUS_INACTIVE => $client->status = Client::STATUS_ACTIVE,
+                Client::STATUS_ACTIVE => $client->status = Client::STATUS_INACTIVE
+            };
 
-        $client->save();
+            $client->save();
 
-        return redirect()->route('clients.index');
+            return redirect()->route('clients.index')->with('success', 'Status do cliente alterado com sucesso!');
+        } catch (\Throwable $e) {
+            ErrorLogService::log($e, request(), 'error', [
+                'action' => 'destroy_client',
+                'client_id' => $client->id,
+                'current_status' => $client->status
+            ]);
+            
+            return redirect()->route('clients.index')->with('error', 'Houve um problema ao alterar o status do cliente.');
+        }
     }
 
     public function show(Client $client)

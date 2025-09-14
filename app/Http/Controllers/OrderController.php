@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\Order;
 use App\Models\Service;
+use App\Services\ErrorLogService;
 use Illuminate\Support\Str;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
@@ -87,6 +88,11 @@ class OrderController extends Controller
                 ->with('success', 'Ordem criada com sucesso!')
             ;
         } catch (\Throwable $e) {
+            ErrorLogService::log($e, $request, 'error', [
+                'action' => 'store_order',
+                'input_data' => $request->only(['vehicle_id', 'total', 'payment_method'])
+            ]);
+            
             return redirect()
                 ->route('orders.index')
                 ->with('error', "Houve um problema ao criar a ordem de serviço.")
@@ -121,6 +127,12 @@ class OrderController extends Controller
                 ->with('success', 'Ordem atualizada com sucesso!')
             ;
         } catch (\Throwable $e) {
+            ErrorLogService::log($e, $request, 'error', [
+                'action' => 'update_order',
+                'order_id' => $order->id,
+                'input_data' => $request->only(['status', 'paid'])
+            ]);
+            
             return redirect()
                 ->route('orders.index')
                 ->with('error', "Houve um problema ao atualizar a ordem de serviço")
