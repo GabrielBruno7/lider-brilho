@@ -55,11 +55,11 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        try {
-            $request->validate([
-                'password' => ['required', 'current_password'],
-            ]);
+        $request->validate([
+            'password' => ['required', 'current_password'],
+        ]);
 
+        try {
             $user = $request->user();
 
             Auth::logout();

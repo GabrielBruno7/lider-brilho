@@ -60,11 +60,11 @@ class ErrorLogController extends Controller
 
     public function cleanup(Request $request)
     {
-        try {
-            $request->validate([
-                'days_to_keep' => 'required|integer|min:1|max:365'
-            ]);
+        $request->validate([
+            'days_to_keep' => 'required|integer|min:1|max:365'
+        ]);
 
+        try {
             $deletedCount = ErrorLogService::cleanOldLogs($request->days_to_keep);
 
             ErrorLogService::logInfo(
@@ -80,23 +80,19 @@ class ErrorLogController extends Controller
                 'days_to_keep' => $request->days_to_keep ?? null
             ]);
             
-            return redirect()->route('error-logs.index')
-                ->with('error', 'Erro ao realizar limpeza dos logs.');
+            return redirect()->route('error-logs.index')->with('error', 'Erro ao realizar limpeza.');
         }
     }
 
-    /**
-     * Export logs to CSV
-     */
     public function export(Request $request)
     {
-        try {
-            $request->validate([
-                'level' => 'nullable|string|in:error,warning,info,debug',
-                'days' => 'nullable|integer|min:1|max:365',
-                'user_id' => 'nullable|integer|exists:users,id'
-            ]);
+        $request->validate([
+            'level' => 'nullable|string|in:error,warning,info,debug',
+            'days' => 'nullable|integer|min:1|max:365',
+            'user_id' => 'nullable|integer|exists:users,id'
+        ]);
 
+        try {
             $query = ErrorLog::with('user')->orderBy('occurred_at', 'desc');
 
             if ($request->level) {

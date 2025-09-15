@@ -49,16 +49,16 @@ class OrderController extends Controller
 
     public function store(Request $request)
     {
-        try {
-            $data = $request->validate([
-                'vehicle_id' => 'required|string|max:55',
-                'services'   => 'required|array',
-                'services.*.service.id' => 'required|string|exists:services,id',
-                'services.*.quantity'   => 'required|integer|min:1',
-                'total' => 'required|numeric|min:0',
-                'payment_method' => 'required',
-            ]);
+        $data = $request->validate([
+            'vehicle_id' => 'required|string|max:55',
+            'services'   => 'required|array',
+            'services.*.service.id' => 'required|string|exists:services,id',
+            'services.*.quantity'   => 'required|integer|min:1',
+            'total' => 'required|numeric|min:0',
+            'payment_method' => 'required',
+        ]);
 
+        try {
             $vehicle = Vehicle::findOrFail($data['vehicle_id']);
             $clientId = $vehicle->client_id;
 
@@ -114,12 +114,12 @@ class OrderController extends Controller
 
     public function update(Request $request, Order $order)
     {
-        try {
-            $data = $request->validate([
-                'status' => 'required|in:pending,in_progress,completed,canceled',
-                'paid' => 'required|in:0,1',
-            ]);
+        $data = $request->validate([
+            'status' => 'required|in:pending,in_progress,completed,canceled',
+            'paid' => 'required|in:0,1',
+        ]);
 
+        try {
             $order->update($data);
 
             return redirect()

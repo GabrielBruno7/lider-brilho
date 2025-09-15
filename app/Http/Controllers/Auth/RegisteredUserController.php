@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\PreRegistration;
 use App\Models\User;
 use App\Services\ErrorLogService;
 use Illuminate\Auth\Events\Registered;
@@ -31,12 +32,19 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Validação - erros de validação serão automaticamente retornados pelo Laravel
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ]);
+
         try {
-            $request->validate([
-                'name' => 'required|string|max:255',
-                'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
-                'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            ]);
+            $hasPreRegistration = PreRegistration::where('email', $request->email)->first();
+
+            if (!$hasPreRegistration) {
+                return redirect()->back()->with('error', 'Você não está autorizado a se registrar. Por favor, entre em contato com o administrador.');
+            }
 
             $user = User::create([
                 'name' => $request->name,
