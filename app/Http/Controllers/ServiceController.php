@@ -34,13 +34,13 @@ class ServiceController extends Controller
 
     public function store(Request $request)
     {
-        try {
-            $data = $request->validate([
-                'name' => 'required|string|max:55',
-                'description' => 'nullable|string',
-                'price' => 'required|numeric|min:0|max:999999.99',
-            ]);
+        $data = $request->validate([
+            'name' => 'required|string|max:55',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0|max:999999.99',
+        ]);
 
+        try {
             Service::create($data);
 
             return redirect()->route('services.index')->with('success', 'Serviço criado com sucesso!');
@@ -63,13 +63,13 @@ class ServiceController extends Controller
 
     public function update(Request $request, Service $service)
     {
-        try {
-            $data = $request->validate([
-                'name' => 'required|string|max:55',
-                'description' => 'nullable|string',
-                'price' => 'required|numeric|min:0|max:999999.99',
-            ]);
+        $data = $request->validate([
+            'name' => 'required|string|max:55',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0|max:999999.99',
+        ]);
 
+        try {
             $service->update($data);
 
             return redirect()->route('services.index')->with('success', 'Serviço atualizado com sucesso!');

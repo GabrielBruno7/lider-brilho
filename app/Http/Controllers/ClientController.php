@@ -37,14 +37,14 @@ class ClientController extends Controller
 
     public function store(Request $request)
     {
-        try {
-            $data = $request->validate([
-                'name' => 'required|string|max:55',
-                'document' => 'nullable|string|max:14',
-                'phone' => 'required|string|max:11',
-                'status' => 'required|in:active,inactive',
-            ]);
+        $data = $request->validate([
+            'name' => 'required|string|max:55',
+            'document' => 'nullable|string|max:14',
+            'phone' => 'required|string|max:11',
+            'status' => 'required|in:active,inactive',
+        ]);
 
+        try {
             Client::create($data);
 
             return redirect()->route('clients.index')->with('success', 'Cliente criado com sucesso!');
@@ -67,14 +67,14 @@ class ClientController extends Controller
 
     public function update(Request $request, Client $client)
     {
-        try {
-            $data = $request->validate([
-                'name' => 'required|string|max:55',
-                'document' => 'nullable|string|max:14',
-                'phone' => 'required|string|max:11',
-                'status' => 'required|in:active,inactive',
-            ]);
+        $data = $request->validate([
+            'name' => 'required|string|max:55',
+            'document' => 'nullable|string|max:14',
+            'phone' => 'required|string|max:11',
+            'status' => 'required|in:active,inactive',
+        ]);
 
+        try {
             $client->update($data);
 
             return redirect()->route('clients.index')->with('success', 'Cliente atualizado com sucesso!');

@@ -51,14 +51,14 @@ class VehicleController extends Controller
 
     public function store(Request $request)
     {
-        try {
-            $data = $request->validate([
-                'client_id' => 'required|exists:clients,id',
-                'model' => 'required|string|max:25',
-                'plate' => 'required|string|max:7',
-                'color' => 'required|string|max:10',
-            ]);
+        $data = $request->validate([
+            'client_id' => 'required|exists:clients,id',
+            'model' => 'required|string|max:25',
+            'plate' => 'required|string|max:7',
+            'color' => 'required|string|max:10',
+        ]);
 
+        try {
             Vehicle::create($data);
 
             return redirect()->route('vehicles.index')->with('success', 'Veículo criado com sucesso!');
@@ -83,14 +83,14 @@ class VehicleController extends Controller
 
     public function update(Request $request, Vehicle $vehicle)
     {
-        try {
-            $data = $request->validate([
-                'client_id' => 'required|exists:clients,id',
-                'model' => 'required|string|max:25',
-                'plate' => 'required|string|max:7',
-                'color' => 'required|string|max:10',
-            ]);
+        $data = $request->validate([
+            'client_id' => 'required|exists:clients,id',
+            'model' => 'required|string|max:25',
+            'plate' => 'required|string|max:7',
+            'color' => 'required|string|max:10',
+        ]);
 
+        try {
             $vehicle->update($data);
 
             return redirect()->route('vehicles.index')->with('success', 'Veículo atualizado com sucesso!');
