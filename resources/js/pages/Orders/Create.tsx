@@ -127,7 +127,7 @@ export default function Create({ vehicles, services}: Props) {
             
             {/* Coluna 1: Seleção de Veículo */}
             <div className="lg:col-span-1 flex flex-col min-h-0 overflow-hidden">
-              <div className="space-y-3 flex-1 flex flex-col min-h-0">
+              <div className="space-y-3 flex-1 flex flex-col min-h-0 overflow-y-auto">
                 <Card className="flex-shrink-0">
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-base">

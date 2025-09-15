@@ -80,7 +80,7 @@ export function AppSidebar() {
                             <img 
                                 src="/slothlogo.png" 
                                 alt="Logo" 
-                                className="w-full h-full rounded-lg shadow-sm object-cover border border-border/50"
+                                className="w-full h-full rounded-lg shadow-sm object-cover border border-border/50 transition-all duration-300 hover:scale-110 hover:rotate-3 hover:shadow-lg cursor-pointer"
                             />
                         </div>
                     </SidebarMenuItem>
