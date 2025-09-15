@@ -42,7 +42,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
             
             <div className="w-full max-w-md space-y-8">
                 <div className="text-center space-y-4">
-                    <div className="flex justify-center bg-white/50 dark:bg-black/50 p-4 rounded-2xl">
+                    <div className="flex justify-center p-4 rounded-2xl">
                         <div className="relative">
                             <img 
                                 src="/slothlogo.png" 
