@@ -63,7 +63,7 @@ class RegisteredUserController extends Controller
                 'email' => $request->email,
                 'name' => $request->name
             ]);
-            
+dd($e);
             return redirect()->back()->with('error', 'Houve um problema ao criar a conta.');
         }
     }
