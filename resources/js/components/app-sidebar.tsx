@@ -74,6 +74,18 @@ export function AppSidebar() {
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
+                    {/* Logo separado */}
+                    <SidebarMenuItem>
+                        <div className="flex justify-center py-2 px-2">
+                            <img 
+                                src="/slothlogo.png" 
+                                alt="Logo" 
+                                className="w-full h-full rounded-lg shadow-sm object-cover border border-border/50"
+                            />
+                        </div>
+                    </SidebarMenuItem>
+                    
+                    {/* Título da aplicação */}
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href="/dashboard" prefetch>
