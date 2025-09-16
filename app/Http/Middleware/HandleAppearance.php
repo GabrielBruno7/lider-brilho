@@ -16,7 +16,12 @@ class HandleAppearance
      */
     public function handle(Request $request, Closure $next): Response
     {
-        View::share('appearance', $request->cookie('appearance') ?? 'system');
+        // Use user's theme preference if authenticated, otherwise fallback to system
+        $appearance = $request->user() 
+            ? ($request->user()->theme_preference ?? 'system')
+            : 'system';
+            
+        View::share('appearance', $appearance);
 
         return $next($request);
     }

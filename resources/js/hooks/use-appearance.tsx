@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { router, usePage } from '@inertiajs/react';
 
 export type Appearance = 'light' | 'dark' | 'system';
 
@@ -8,15 +9,6 @@ const prefersDark = () => {
     }
 
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
-const setCookie = (name: string, value: string, days = 365) => {
-    if (typeof document === 'undefined') {
-        return;
-    }
-
-    const maxAge = days * 24 * 60 * 60;
-    document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
 };
 
 const applyTheme = (appearance: Appearance) => {
@@ -34,41 +26,58 @@ const mediaQuery = () => {
     return window.matchMedia('(prefers-color-scheme: dark)');
 };
 
-const handleSystemThemeChange = () => {
-    const currentAppearance = localStorage.getItem('appearance') as Appearance;
-    applyTheme(currentAppearance || 'system');
+const handleSystemThemeChange = (userTheme: Appearance) => {
+    if (userTheme === 'system') {
+        applyTheme(userTheme);
+    }
 };
 
-export function initializeTheme() {
-    const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'system';
-
-    applyTheme(savedAppearance);
+export function initializeTheme(userTheme: Appearance = 'system') {
+    applyTheme(userTheme);
 
     // Add the event listener for system theme changes...
-    mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    const mediaQueryObj = mediaQuery();
+    if (mediaQueryObj && userTheme === 'system') {
+        const handler = () => handleSystemThemeChange(userTheme);
+        mediaQueryObj.addEventListener('change', handler);
+    }
 }
 
 export function useAppearance() {
-    const [appearance, setAppearance] = useState<Appearance>('system');
+    const { auth } = usePage<{ auth: { user: { id?: number; theme_preference?: Appearance } | null } }>().props;
+    const userTheme = auth.user?.theme_preference || 'system';
+    const [appearance, setAppearance] = useState<Appearance>(userTheme);
 
     const updateAppearance = useCallback((mode: Appearance) => {
         setAppearance(mode);
-
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', mode);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', mode);
-
         applyTheme(mode);
+
+        // Send to backend
+        router.patch('/theme', 
+            { theme: mode }, 
+            { 
+                preserveState: true,
+                preserveScroll: true,
+                only: ['auth'],
+            }
+        );
     }, []);
 
+    // Initialize theme on mount and when user changes
     useEffect(() => {
-        const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
-        updateAppearance(savedAppearance || 'system');
+        const currentUserTheme = auth.user?.theme_preference || 'system';
+        console.log('Theme changed for user:', auth.user?.id, 'theme:', currentUserTheme);
+        setAppearance(currentUserTheme);
+        applyTheme(currentUserTheme);
 
-        return () => mediaQuery()?.removeEventListener('change', handleSystemThemeChange);
-    }, [updateAppearance]);
+        const mediaQueryObj = mediaQuery();
+        if (mediaQueryObj && currentUserTheme === 'system') {
+            const handler = () => handleSystemThemeChange(currentUserTheme);
+            mediaQueryObj.addEventListener('change', handler);
+            
+            return () => mediaQueryObj.removeEventListener('change', handler);
+        }
+    }, [auth.user?.theme_preference, auth.user?.id]); // Add user ID to deps
 
     return { appearance, updateAppearance } as const;
 }

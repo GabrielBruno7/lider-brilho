@@ -7,6 +7,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -38,6 +39,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/api/dashboard', [ErrorLogController::class, 'dashboard'])->name('dashboard');
         });
     });
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::patch('/theme', [ThemeController::class, 'update'])->name('theme.update');
 });
 
 

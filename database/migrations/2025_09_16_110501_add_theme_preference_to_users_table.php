@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('pre_registrations', function (Blueprint $table) {
-            $table->string('email')->unique()->after('id');
+        Schema::table('users', function (Blueprint $table) {
+            //
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('pre_registrations', function (Blueprint $table) {
-            $table->dropColumn('email');
+        Schema::table('users', function (Blueprint $table) {
+            //
         });
     }
 };
