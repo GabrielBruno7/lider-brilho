@@ -93,7 +93,7 @@ export default function Dashboard({
         </div>
 
         <div className="rounded-xl border p-4 shadow-sm bg-background">
-          <h2 className="text-lg font-semibold mb-4">Últimas Ordens</h2>
+          <h2 className="text-lg font-semibold mb-4">Ordens do dia</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

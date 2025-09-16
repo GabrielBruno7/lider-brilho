@@ -30,6 +30,7 @@ class DashboardController extends Controller
                 ->sum('total');
 
             $latestOrders = Order::with(['client', 'vehicle'])
+                ->whereDate('created_at', Carbon::today())
                 ->latest()
                 ->take(5)
                 ->get()
@@ -41,7 +42,8 @@ class DashboardController extends Controller
                     'vehicle' => $order->vehicle?->model . ' - ' . $order->vehicle?->plate_formatted,
                     'total' => $order->total,
                     'paid' => $order->is_paid_formatted,
-                ]);
+                ])
+            ;
 
             return Inertia::render('dashboard', [
                 'ordersToday' => $ordersToday,
