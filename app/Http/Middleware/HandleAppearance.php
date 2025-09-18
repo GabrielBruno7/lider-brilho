@@ -17,9 +17,17 @@ class HandleAppearance
     public function handle(Request $request, Closure $next): Response
     {
         // Use user's theme preference if authenticated, otherwise fallback to system
-        $appearance = $request->user() 
-            ? ($request->user()->theme_preference ?? 'system')
-            : 'system';
+        $appearance = 'system'; // Default fallback
+        
+        if ($request->user()) {
+            try {
+                // Try to get theme preference, fallback to system if column doesn't exist
+                $appearance = $request->user()->theme_preference ?? 'system';
+            } catch (\Exception $e) {
+                // If theme_preference column doesn't exist yet, use system default
+                $appearance = 'system';
+            }
+        }
             
         View::share('appearance', $appearance);
 
