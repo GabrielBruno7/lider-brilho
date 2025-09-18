@@ -88,6 +88,8 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
               <TableHead className="py-2">Cliente</TableHead>
               <TableHead className="py-2">Veículo</TableHead>
               <TableHead className="py-2">Status</TableHead>
+              <TableHead className="py-2">Pago</TableHead>
+              <TableHead className="text-right py-2">Total</TableHead>
               <TableHead className="text-right py-2">Ações</TableHead>
             </TableRow>
             <TableRow className="h-12">
@@ -128,6 +130,9 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
                   </SelectContent>
                 </Select>
               </TableCell>
+              <TableCell className="py-1"></TableCell>
+              <TableCell className="py-1"></TableCell>
+              <TableCell className="py-1"></TableCell>
             </TableRow>
           </TableHeader>
 
@@ -140,6 +145,14 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
                   <span className={order.status_formatted.color}>
                     {order.status_formatted.text}
                   </span>
+                </TableCell>
+                <TableCell className="py-2">
+                  <span className={order.is_paid_formatted.color}>
+                    {order.is_paid_formatted.text}
+                  </span>
+                </TableCell>
+                <TableCell className="py-2 text-right">
+                  R$ {order.total?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) || '0,00'}
                 </TableCell>
                 
                 <TableCell className="py-2">

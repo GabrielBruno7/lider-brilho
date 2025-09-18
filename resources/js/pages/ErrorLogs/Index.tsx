@@ -126,6 +126,12 @@ export default function Index({ logs, stats, filters: initialFilters, levels, fl
   }, [filters]);
 
   const handleExport = () => {
+    // Verificar se há logs para exportar
+    if (!logs.data || logs.data.length === 0) {
+      toast.error('Não há registros para exportar com os filtros selecionados.');
+      return;
+    }
+
     const params = new URLSearchParams();
     if (filters.level && filters.level !== 'all') {
       params.set('level', filters.level);
@@ -238,7 +244,11 @@ export default function Index({ logs, stats, filters: initialFilters, levels, fl
                 </Select>
               </div>
               
-              <Button onClick={handleExport} variant="outline">
+              <Button 
+                onClick={handleExport} 
+                variant="outline" 
+                disabled={!logs.data || logs.data.length === 0}
+              >
                 <Download className="h-4 w-4 mr-2" />
                 Exportar CSV
               </Button>
