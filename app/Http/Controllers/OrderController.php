@@ -20,10 +20,16 @@ class OrderController extends Controller
                 $query->whereHas('client', fn($q) => $q->where('name', 'like', "%{$clientName}%"));
             })
             ->when($request->vehicle_plate, function($query, $plate) {
-                $query->whereHas('vehicle', fn($q) => $q->where('plate', 'like', "%{$plate}%"));
+                $query->whereHas('vehicle', fn($q) => 
+                    $q->where('plate', 'like', "%{$plate}%")
+                      ->orWhere('model', 'like', "%{$plate}%")
+                );
             })
             ->when($request->status, function($query, $status) {
                 $query->where('status', $status);
+            })
+            ->when($request->paid !== null, function($query) use ($request) {
+                $query->where('paid', $request->paid === 'true');
             })
             ->orderBy('created_at', 'desc')
             ->paginate(10)
@@ -32,7 +38,7 @@ class OrderController extends Controller
 
         return Inertia::render('Orders/Index', [
             'orders' => $orders,
-            'filters' => $request->only(['client_name', 'vehicle_plate', 'status']),
+            'filters' => $request->only(['client_name', 'vehicle_plate', 'status', 'paid']),
         ]);
     }
 

@@ -31,7 +31,7 @@ interface PaginatedOrders {
 }
 interface Props {
   orders: PaginatedOrders;
-  filters: { client_name?: string; vehicle_plate?: string; status?: string; };
+  filters: { client_name?: string; vehicle_plate?: string; status?: string; paid?: string; };
   flash?: { success?: string; error?: string };
 }
 
@@ -43,7 +43,8 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
   const [filters, setFilters] = useState({
     client_name: initialFilters.client_name || '',
     vehicle_plate: initialFilters.vehicle_plate || '',
-    status: initialFilters.status || 'all'
+    status: initialFilters.status || 'all',
+    paid: initialFilters.paid || 'all'
   });
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
   const applyFilters = debounce((newFilters: typeof filters) => {
     const query = { ...newFilters };
     if (query.status === 'all') query.status = '';
+    if (query.paid === 'all') query.paid = '';
     router.get('/orders', query, { preserveState: true, replace: true });
   }, 500);
 
@@ -105,7 +107,7 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
               <TableCell className="py-1">
                 <Input
                   name="vehicle_plate"
-                  placeholder="Filtrar Placa"
+                  placeholder="Filtrar Placa ou Modelo"
                   value={filters.vehicle_plate}
                   onChange={handleFilterChange}
                   className="h-8"
@@ -130,7 +132,23 @@ export default function Index({ orders, filters: initialFilters, flash }: Props)
                   </SelectContent>
                 </Select>
               </TableCell>
-              <TableCell className="py-1"></TableCell>
+              <TableCell className="py-1">
+                <Select
+                  value={filters.paid}
+                  onValueChange={(value) =>
+                    handleFilterChange({ name: 'paid', value })
+                  }
+                >
+                  <SelectTrigger className="w-full h-8">
+                    <SelectValue placeholder="Todos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos</SelectItem>
+                    <SelectItem value="true">Pago</SelectItem>
+                    <SelectItem value="false">Não Pago</SelectItem>
+                  </SelectContent>
+                </Select>
+              </TableCell>
               <TableCell className="py-1"></TableCell>
               <TableCell className="py-1"></TableCell>
             </TableRow>
