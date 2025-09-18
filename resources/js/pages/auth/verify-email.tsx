@@ -7,6 +7,10 @@ import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/auth-layout';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const handleLogout = () => {
+        document.documentElement.classList.remove('dark');
+    };
+
     return (
         <AuthLayout title="Verify email" description="Please verify your email address by clicking on the link we just emailed to you.">
             <Head title="Email verification" />
@@ -25,7 +29,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             Resend verification email
                         </Button>
 
-                        <TextLink href={route('logout')} method="post" className="mx-auto block text-sm">
+                        <TextLink href={route('logout')} method="post" className="mx-auto block text-sm" onClick={handleLogout}>
                             Log out
                         </TextLink>
                     </>
