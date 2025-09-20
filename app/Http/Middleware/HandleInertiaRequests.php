@@ -49,7 +49,6 @@ class HandleInertiaRequests extends Middleware
                     'name' => $request->user()->name,
                     'email' => $request->user()->email,
                     'role' => $request->user()->role,
-                    'theme_preference' => $request->user()->theme_preference ?? 'system',
                 ] : null,
             ],
             'ziggy' => fn (): array => [
