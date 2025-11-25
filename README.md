@@ -1,4 +1,4 @@
-# Lider Brilho
+# Sloth Software
 
 Sistema completo para gestão de ordens de serviço, clientes, veículos e serviços, desenvolvido com Laravel 12, Inertia.js e React.
 
