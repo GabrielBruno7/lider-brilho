@@ -78,7 +78,9 @@ export default function Show({ order, client, vehicle }: Props) {
             <div>
               <Label>Valor Total</Label>
               <Input 
-                value={order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} 
+
+
+                value={`R$ ${order.total?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) || '0,00'}`} 
                 readOnly 
               />
             </div>

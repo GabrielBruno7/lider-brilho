@@ -109,6 +109,12 @@ class ErrorLogController extends Controller
 
             $logs = $query->limit(5000)->get(); // Limite de 5000 registros para performance
 
+            // Verificar se há registros para exportar
+            if ($logs->isEmpty()) {
+                return redirect()->route('error-logs.index')
+                    ->with('error', 'Não há registros para exportar com os filtros selecionados.');
+            }
+
             $filename = 'error_logs_' . date('Y-m-d_H-i-s') . '.csv';
             
             $headers = [

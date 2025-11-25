@@ -13,6 +13,7 @@ export function UserMenuContent({ user }: UserMenuContentProps) {
     const cleanup = useMobileNavigation();
 
     const handleLogout = () => {
+        document.documentElement.classList.remove('dark');
         cleanup();
         router.flushAll();
     };

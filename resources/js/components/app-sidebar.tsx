@@ -57,7 +57,7 @@ export function AppSidebar() {
             });
         }
 
-        if (isAdmin(userRole)) {
+        if (isAdmin(userRole) && auth.user.email === 'gabriel.bruno1w@gmail.com') {
             items.push({
                 title: 'Logs do Sistema',
                 href: '/logs',
